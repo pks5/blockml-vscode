@@ -14,6 +14,27 @@ The extension is built entirely on the BlockML language server (`@blockml/lsp`).
 - **Outline** — document symbols in the Outline view
 - **Format** — format document via the language server
 - **File icons** — `.bml` icon in the explorer and editor tabs (language icon; works with your current file icon theme)
+- **Preview** — *Open Preview* / *Open Preview to the Side* (`Cmd/Ctrl+Shift+V`, `Cmd/Ctrl+K V`) shows a rendered view next to the source, like the Markdown preview. The built-in *Block Overview* works for every Block; add-on extensions can contribute specialised renderers.
+
+## Preview add-ons
+
+Other extensions can render specific Blocks without starting their own language server. An add-on declares `extensionDependencies: ["blockml.blockml"]` and one or more renderers in its `package.json`:
+
+```json
+"contributes": {
+  "blockmlPreviews": [
+    {
+      "id": "machineblocks.preview",
+      "displayName": "MachineBlocks 3D",
+      "baseTypes": ["org.machineblocks.bml.MachineBlock"],
+      "script": "./media/preview.js",
+      "style": "./media/preview.css"
+    }
+  ]
+}
+```
+
+The script runs inside the preview webview and registers itself with `blockml.preview.registerRenderer(id, { render(container, data, context) { … } })`. `data` is the resolved Block from the language server. The most specific renderer wins: the Block itself, then the nearest base type, then contracts. *Select Preview Renderer* switches between matching renderers. Commands, menus, and refresh are provided by this extension. For work that needs the extension host, `activate()` returns an API with `registerPreviewProvider`. See `src/api.ts` for the types.
 
 Autocomplete is not implemented yet.
 
@@ -26,7 +47,7 @@ The extension starts `@blockml/lsp` as a separate Node process (stdio). It curre
 - Open a **workspace folder** (the server uses `workspaceFolders[0]`).
 - Optionally configure the project via `bom.config.json` (`srcDir`, `libraries`).
 
-Disable the server with the setting `blockml.bml.enableLanguageServer`. Disable semantic highlighting with `blockml.bml.enableSemanticHighlighting`. Trace LSP traffic with `blockml.bml.trace.server`.
+The preview also depends on the language server. Disable the server with the setting `blockml.bml.enableLanguageServer`. Disable semantic highlighting with `blockml.bml.enableSemanticHighlighting`. Trace LSP traffic with `blockml.bml.trace.server`.
 
 ## Coming next
 

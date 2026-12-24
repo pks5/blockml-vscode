@@ -8,12 +8,8 @@
   Block .bml sources live under blocks/org/blockml/bml/vscode/.-->
 <vscode:Library xmlns="http://blockml.org/bml"
   xmlns:blockml="org.blockml.bml"
-  xmlns:contrib="org.blockml.bml.vscode.contribution"
   xmlns:core="org.blockml.bml.core"
-  xmlns:doc="org.blockml.bml.vscode.documentation"
-  xmlns:theme="org.blockml.bml.vscode.theme"
-  xmlns:vscode="org.blockml.bml.vscode"
-  xmlns:vtype="org.blockml.bml.vscode.type">
+  xmlns:vscode="org.blockml.bml.vscode">
 
   <baseType>
     core:BlockLibrary
@@ -30,8 +26,8 @@
     documentation blocks, and the concrete BlockMlExtension catalogue used to generate or update
     the runnable plugin.
     
-    Depends on org.blockml.bml.Library for framework types. Membership is defined exclusively by
-    this file's blocks list — not by directory layout.
+    Depends on org.blockml.bml.Library for framework types. Membership is location: every Block
+    under blocks/org/blockml/bml/vscode/ belongs to this library.
   </documentation>
   <references>
     <see type="vscode:README" relation="ReadFirst">
@@ -57,43 +53,5 @@
         <blockml:Library />
       </composition>
     </dependencies>
-    <blocks override="true">
-      <composition>
-        <vscode:README />
-        <vscode:Extension />
-        <vscode:BlockMlExtension />
-        <contrib:Contribution />
-        <contrib:CharacterPair />
-        <contrib:GrammarPattern />
-        <contrib:LanguageContribution />
-        <contrib:GrammarContribution />
-        <contrib:IconContribution />
-        <contrib:ColorThemeContribution />
-        <contrib:Setting />
-        <contrib:ConfigurationContribution />
-        <contrib:CommandContribution />
-        <contrib:KeybindingContribution />
-        <contrib:LanguageServerContribution />
-        <contrib:NavigationContribution />
-        <contrib:SemanticHighlightingContribution />
-        <theme:HighlightRole />
-        <theme:HighlightScheme />
-        <theme:FrameworkRoles />
-        <theme:TokenColorRule />
-        <theme:ColorTheme />
-        <theme:BlockMlDevColorTheme />
-        <vtype:ReleaseMilestone />
-        <vtype:SettingValueKind />
-        <vtype:ConfigurationScope />
-        <vtype:NavigationKind />
-        <doc:Introduction />
-        <doc:PluginArchitecture />
-        <doc:ContributionModel />
-        <doc:GenerationWorkflow />
-        <doc:MarketplaceListing />
-        <doc:V1Scope />
-        <doc:V2Scope />
-      </composition>
-    </blocks>
   </aggregations>
 </vscode:Library>

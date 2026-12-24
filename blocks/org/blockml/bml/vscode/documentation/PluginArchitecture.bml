@@ -18,21 +18,21 @@
     Package layout under org.blockml.bml.vscode:
     • vscode.Extension — abstract extension descriptor (publisher, engines, activation, contributions)
     • vscode.contribution.* — Contribution branch (Language, Grammar, Icon, Configuration/Setting,
-      Command, Keybinding, LanguageServer, Navigation, SemanticHighlighting) plus supporting
-      entities CharacterPair and GrammarPattern
+      Command, Keybinding, Menu, LanguageServer, Navigation, SemanticHighlighting, Preview) plus
+      supporting entities CharacterPair, GrammarPattern, and PreviewRenderer
     • vscode.theme.* — semantic highlight schemes (HighlightScheme, HighlightRole, FrameworkRoles)
       that drive framework vs domain tag TextMate scopes, plus ColorTheme / TokenColorRule /
       BlockMlDevColorTheme for the shipped Marketplace color theme
     • vscode.type.* — closed enums (ReleaseMilestone, SettingValueKind, ConfigurationScope,
       NavigationKind)
     • vscode.documentation.* — curated reading material for this library
-    • vscode.BlockMlExtension — concrete BlockML plugin filled with V1 and V2 contributions
+    • vscode.BlockMlExtension — concrete BlockML plugin filled with V1, V2, and V3 contributions
     
-    Every contribution carries milestone V1 or V2 and enabled. Generators filter by milestone
+    Every contribution carries milestone V1, V2, or V3 and enabled. Generators filter by milestone
     when producing a V1-only build or a full V2 build.
     
-    Membership of published types is exclusive to Library.bml blocks — directory layout is
-    authoring convenience only.
+    Membership of published types is location: a Block belongs to the nearest Library.bml at
+    the same directory or above.
   </documentation>
   <references>
     <see type="doc:ContributionModel" relation="ReadNext">

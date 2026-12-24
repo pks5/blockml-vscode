@@ -40,6 +40,12 @@
     
     V2 (upcoming): hover, completion, semantic highlighting, and Java-like navigation between
     BML files.
+
+    V3 previews (must appear):
+    • Open Preview / Open Preview to the Side for BML files, like the Markdown preview
+    • Built-in Block Overview renderer for any Block (setting blockml.preview.enableGenericPreview)
+    • Add-on extensions contribute specialised renderers through contributes.blockmlPreviews
+      (see doc:PreviewExtensionPoint)
     
     License: Apache-2.0. Gallery icon: icons/blockml.png (PNG, not SVG).
   </documentation>

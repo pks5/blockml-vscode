@@ -23,7 +23,8 @@
     simple highlighting; V2 language server, advanced highlighting, and Java-like navigation.
   </summary>
   <documentation>
-    Filled Extension descriptor for publisher blockml / name bml. Contribution children declare
+    Filled Extension descriptor for publisher blockml / name blockml (extension id
+    blockml.blockml, which add-ons list in extensionDependencies). Contribution children declare
     milestone V1 or V2. Settings under configuration are the SSOT for package.json
     contributes.configuration.
     
@@ -55,7 +56,7 @@
       <value>blockml</value>
     </publisher>
     <name override="true">
-      <value>bml</value>
+      <value>blockml</value>
     </name>
     <displayName override="true">
       <value>BlockML</value>
@@ -89,6 +90,7 @@
       <composition>
         <type:TextEntity value="onLanguage:bml" />
         <type:TextEntity value="workspaceContains:**/*.bml" />
+        <type:TextEntity value="onWebviewPanel:blockml.preview" />
       </composition>
     </activationEvents>
     <contributions override="true">
@@ -572,6 +574,20 @@
               <description>Enable semantic highlighting on top of the TextMate grammar (V2). Uses the BlockML classifier locally so nested files keep position-based colors.</description>
               <scope>Window</scope>
             </contrib:Setting>
+            <contrib:Setting bml:id="enableGenericPreview">
+              <key>blockml.preview.enableGenericPreview</key>
+              <valueKind>Boolean</valueKind>
+              <defaultValue>true</defaultValue>
+              <description>Offer the built-in Block overview preview for BML files that no add-on renderer supports.</description>
+              <scope>Window</scope>
+            </contrib:Setting>
+            <contrib:Setting bml:id="previewUpdateDelay">
+              <key>blockml.preview.updateDelay</key>
+              <valueKind>Integer</valueKind>
+              <defaultValue>300</defaultValue>
+              <description>Delay in milliseconds after the last edit before the preview refreshes.</description>
+              <scope>Window</scope>
+            </contrib:Setting>
           </settings>
         </contrib:ConfigurationContribution>
         <!--========== V2 ==========-->
@@ -711,6 +727,173 @@
           <commandId>blockml.bml.findReferences</commandId>
           <key>shift+f12</key>
           <when>editorLangId == 'bml'</when>
+        </contrib:KeybindingContribution>
+        <!--========== V3 ==========-->
+        <contrib:PreviewContribution bml:id="bmlPreview">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <viewType>blockml.preview</viewType>
+          <extensionPointKey>blockmlPreviews</extensionPointKey>
+          <apiVersion>1</apiVersion>
+          <availableContextKey>blockml.previewAvailable</availableContextKey>
+          <renderers>
+            <contrib:PreviewRenderer bml:id="genericRenderer">
+              <rendererId>blockml.generic</rendererId>
+              <displayName>Block Overview</displayName>
+              <script>./media/preview/generic.js</script>
+              <style>./media/preview/generic.css</style>
+              <baseTypes>
+                <type:TextEntity value="org.blockml.bml.core.Block" />
+              </baseTypes>
+            </contrib:PreviewRenderer>
+          </renderers>
+        </contrib:PreviewContribution>
+        <contrib:CommandContribution bml:id="openPreviewCommand">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <commandId>blockml.preview.open</commandId>
+          <title>Open Preview</title>
+          <category>BlockML</category>
+          <icon>$(open-preview)</icon>
+        </contrib:CommandContribution>
+        <contrib:CommandContribution bml:id="openPreviewToSideCommand">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <commandId>blockml.preview.openToSide</commandId>
+          <title>Open Preview to the Side</title>
+          <category>BlockML</category>
+          <icon>$(open-preview)</icon>
+        </contrib:CommandContribution>
+        <contrib:CommandContribution bml:id="showPreviewSourceCommand">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <commandId>blockml.preview.showSource</commandId>
+          <title>Show Source</title>
+          <category>BlockML</category>
+          <icon>$(go-to-file)</icon>
+        </contrib:CommandContribution>
+        <contrib:CommandContribution bml:id="refreshPreviewCommand">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <commandId>blockml.preview.refresh</commandId>
+          <title>Refresh Preview</title>
+          <category>BlockML</category>
+          <icon>$(refresh)</icon>
+        </contrib:CommandContribution>
+        <contrib:CommandContribution bml:id="selectPreviewRendererCommand">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <commandId>blockml.preview.selectRenderer</commandId>
+          <title>Select Preview Renderer</title>
+          <category>BlockML</category>
+          <icon>$(list-selection)</icon>
+        </contrib:CommandContribution>
+        <contrib:MenuContribution bml:id="openPreviewToSideEditorTitle">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>editor/title</menuId>
+          <commandId>blockml.preview.openToSide</commandId>
+          <when>editorLangId == 'bml' &amp;&amp; blockml.previewAvailable</when>
+          <group>navigation</group>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="showSourceEditorTitle">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>editor/title</menuId>
+          <commandId>blockml.preview.showSource</commandId>
+          <when>activeWebviewPanelId == 'blockml.preview'</when>
+          <group>navigation</group>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="refreshPreviewEditorTitle">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>editor/title</menuId>
+          <commandId>blockml.preview.refresh</commandId>
+          <when>activeWebviewPanelId == 'blockml.preview'</when>
+          <group>navigation</group>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="selectRendererEditorTitle">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>editor/title</menuId>
+          <commandId>blockml.preview.selectRenderer</commandId>
+          <when>activeWebviewPanelId == 'blockml.preview'</when>
+          <group>1_blockml</group>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="openPreviewToSideEditorContext">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>editor/context</menuId>
+          <commandId>blockml.preview.openToSide</commandId>
+          <when>editorLangId == 'bml' &amp;&amp; blockml.previewAvailable</when>
+          <group>1_blockml@1</group>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="openPreviewEditorTitleContext">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>editor/title/context</menuId>
+          <commandId>blockml.preview.open</commandId>
+          <when>resourceLangId == 'bml'</when>
+          <group>1_open</group>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="openPreviewExplorerContext">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>explorer/context</menuId>
+          <commandId>blockml.preview.open</commandId>
+          <when>resourceLangId == 'bml'</when>
+          <group>navigation</group>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="openPreviewPalette">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>commandPalette</menuId>
+          <commandId>blockml.preview.open</commandId>
+          <when>editorLangId == 'bml'</when>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="openPreviewToSidePalette">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>commandPalette</menuId>
+          <commandId>blockml.preview.openToSide</commandId>
+          <when>editorLangId == 'bml'</when>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="showSourcePalette">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>commandPalette</menuId>
+          <commandId>blockml.preview.showSource</commandId>
+          <when>activeWebviewPanelId == 'blockml.preview'</when>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="refreshPreviewPalette">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>commandPalette</menuId>
+          <commandId>blockml.preview.refresh</commandId>
+          <when>activeWebviewPanelId == 'blockml.preview'</when>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="selectRendererPalette">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>commandPalette</menuId>
+          <commandId>blockml.preview.selectRenderer</commandId>
+          <when>activeWebviewPanelId == 'blockml.preview'</when>
+        </contrib:MenuContribution>
+        <contrib:KeybindingContribution bml:id="openPreviewKey">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <commandId>blockml.preview.open</commandId>
+          <key>ctrl+shift+v</key>
+          <mac>cmd+shift+v</mac>
+          <when>editorLangId == 'bml' &amp;&amp; blockml.previewAvailable</when>
+        </contrib:KeybindingContribution>
+        <contrib:KeybindingContribution bml:id="openPreviewToSideKey">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <commandId>blockml.preview.openToSide</commandId>
+          <key>ctrl+k v</key>
+          <mac>cmd+k v</mac>
+          <when>editorLangId == 'bml' &amp;&amp; blockml.previewAvailable</when>
         </contrib:KeybindingContribution>
       </composition>
     </contributions>

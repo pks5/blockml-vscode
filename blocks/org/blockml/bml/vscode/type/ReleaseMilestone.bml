@@ -14,13 +14,14 @@
   </is>
   <documentation>
     Closed set of BlockML VS Code extension roadmap slices. Contributions declare
-    milestone V1 or V2 so documentation and generators stay aligned.
+    milestone V1, V2, or V3 so documentation and generators stay aligned.
   </documentation>
   <aggregations>
     <values override="true">
       <composition>
         <vtype:ReleaseMilestone bml:id="V1" />
         <vtype:ReleaseMilestone bml:id="V2" />
+        <vtype:ReleaseMilestone bml:id="V3" />
       </composition>
     </values>
   </aggregations>

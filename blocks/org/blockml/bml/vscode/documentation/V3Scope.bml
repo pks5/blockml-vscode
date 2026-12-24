@@ -1,0 +1,42 @@
+<!--BlockML VS Code — documentation
+
+  FQN: org.blockml.bml.vscode.documentation.V3Scope-->
+<doc:V3Scope xmlns="http://blockml.org/bml"
+  xmlns:contrib="org.blockml.bml.vscode.contribution"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:doc="org.blockml.bml.vscode.documentation">
+
+  <baseType>
+    core:Documentation
+  </baseType>
+  <is>
+    A guide to VS Code plugin V3 features
+  </is>
+  <documentation>
+    V3 (milestone ReleaseMilestone::V3) makes the extension a platform for add-ons:
+
+    1. Rendered preview of BML files next to the source, similar to the Markdown preview
+       (PreviewContribution with commands, menus, and keybindings).
+    2. The contributes.blockmlPreviews extension point, through which add-on extensions register
+       renderers for specific base Blocks (PreviewRenderer).
+    3. A host API exported from activate() that gives add-ons resolved Blocks from the shared
+       language server instead of starting their own.
+
+    V3 requires the language server requests blockml/blockInfo and blockml/blockModel and the
+    blockml/modelChanged notification from @blockml/lsp.
+  </documentation>
+  <references>
+    <see type="doc:PreviewExtensionPoint" relation="AuthoringGuide">
+      Add-on contract.
+    </see>
+    <see type="contrib:PreviewContribution" relation="Defines">
+      Preview host contribution.
+    </see>
+    <see type="contrib:MenuContribution" relation="Defines">
+      Menu entries for preview commands.
+    </see>
+    <see type="doc:V2Scope" relation="SeeAlso">
+      V2 baseline that V3 builds on.
+    </see>
+  </references>
+</doc:V3Scope>

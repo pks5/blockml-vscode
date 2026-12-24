@@ -1,0 +1,76 @@
+<!--BlockML VS Code — preview host contribution
+
+  FQN: org.blockml.bml.vscode.contribution.PreviewContribution-->
+<contrib:PreviewContribution xmlns="http://blockml.org/bml"
+  xmlns:contrib="org.blockml.bml.vscode.contribution"
+  xmlns:doc="org.blockml.bml.vscode.documentation"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    contrib:Contribution
+  </baseType>
+  <is>
+    A rendered preview of BML files
+  </is>
+  <summary>
+    Side-by-side rendered view of a BML file, similar to the Markdown preview. The BlockML
+    extension owns the webview, commands, menus, and model access; add-on extensions only
+    provide renderers.
+  </summary>
+  <documentation>
+    The preview host resolves the active BML file through the language server
+    (blockml/blockInfo for renderer selection, blockml/blockModel for the rendered payload) and
+    refreshes on edits and on blockml/modelChanged. It sets a context key while a renderer applies
+    to the active editor so menus and editor title buttons appear only for supported files.
+
+    Renderers come from the extensionPointKey entries of every installed extension, including
+    the built-in renderers aggregated here. Add-ons do not start a language server and do not
+    contribute their own preview commands.
+  </documentation>
+  <references>
+    <see type="contrib:PreviewRenderer" relation="Requires">
+      Renderer declarations consumed by the host.
+    </see>
+    <see type="doc:PreviewExtensionPoint" relation="AuthoringGuide">
+      Add-on contract (manifest, webview API, host API).
+    </see>
+    <see type="contrib:LanguageServerContribution" relation="Requires">
+      Model access goes through the BlockML language server.
+    </see>
+    <see type="doc:V3Scope" relation="SeeAlso">
+      Previews are a V3 milestone feature.
+    </see>
+  </references>
+  <properties>
+    <viewType type="type:Text">
+      <documentation>
+        Webview panel view type. Also used for onWebviewPanel activation and for restoring
+        previews after a reload.
+      </documentation>
+    </viewType>
+    <extensionPointKey type="type:Text">
+      <documentation>
+        package.json contributes key under which extensions declare PreviewRenderer entries.
+      </documentation>
+    </extensionPointKey>
+    <apiVersion type="type:Integer">
+      <documentation>
+        Version of the add-on API exported from activate() and of the webview renderer API.
+        Incremented only on breaking changes.
+      </documentation>
+    </apiVersion>
+    <availableContextKey type="type:Text">
+      <documentation>
+        Context key set to true while at least one renderer applies to the active BML editor.
+      </documentation>
+    </availableContextKey>
+  </properties>
+  <aggregations>
+    <renderers type="contrib:PreviewRenderer[]">
+      <documentation>
+        Built-in renderers shipped with this extension, declared under extensionPointKey of its
+        own package.json.
+      </documentation>
+    </renderers>
+  </aggregations>
+</contrib:PreviewContribution>

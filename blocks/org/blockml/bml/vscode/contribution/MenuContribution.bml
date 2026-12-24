@@ -1,0 +1,47 @@
+<!--BlockML VS Code — menu contribution
+
+  FQN: org.blockml.bml.vscode.contribution.MenuContribution-->
+<contrib:MenuContribution xmlns="http://blockml.org/bml"
+  xmlns:contrib="org.blockml.bml.vscode.contribution">
+
+  <baseType>
+    contrib:Contribution
+  </baseType>
+  <is>
+    A VS Code menu item contribution
+  </is>
+  <documentation>
+    Maps to one entry under contributes.menus[menuId]. Menu labels come from the referenced
+    CommandContribution title and are static: VS Code cannot change them at runtime. Visibility
+    is controlled with the when-clause, typically through a context key the extension sets.
+  </documentation>
+  <references>
+    <see type="contrib:CommandContribution" relation="Requires">
+      commandId must match a contributed command.
+    </see>
+  </references>
+  <properties>
+    <menuId type="org.blockml.bml.type.Text">
+      <documentation>
+        VS Code menu identifier (for example editor/title, editor/context, explorer/context,
+        commandPalette).
+      </documentation>
+    </menuId>
+    <commandId type="org.blockml.bml.type.Text">
+      <documentation>
+        Command id to invoke.
+      </documentation>
+    </commandId>
+    <when type="org.blockml.bml.type.Text">
+      <documentation>
+        Optional when-clause that controls visibility.
+      </documentation>
+    </when>
+    <group type="org.blockml.bml.type.Text">
+      <documentation>
+        Optional menu group, optionally with an order suffix (for example navigation or
+        1_blockml@2). Use navigation for inline editor title buttons.
+      </documentation>
+    </group>
+  </properties>
+</contrib:MenuContribution>

@@ -1,0 +1,90 @@
+<!--BlockML VS Code — documentation
+
+  FQN: org.blockml.bml.vscode.documentation.PreviewExtensionPoint-->
+<doc:PreviewExtensionPoint xmlns="http://blockml.org/bml"
+  xmlns:contrib="org.blockml.bml.vscode.contribution"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:doc="org.blockml.bml.vscode.documentation">
+
+  <baseType>
+    core:Documentation
+  </baseType>
+  <is>
+    A guide to writing BlockML preview add-ons
+  </is>
+  <documentation>
+    # Division of work
+
+    The BlockML extension (id blockml.blockml) owns everything generic: the language server,
+    search and navigation, model resolution, the preview webview, commands, menus, editor title
+    buttons, keybindings, refresh, error display, and restoring previews after a reload.
+
+    An add-on extension only declares which base Blocks it supports and provides the content of
+    the preview. It starts no language server and contributes no preview commands or menus.
+
+    # Manifest
+
+    The add-on package.json declares extensionDependencies on blockml.blockml and one or more
+    entries under contributes.blockmlPreviews. Each entry follows contrib:PreviewRenderer:
+    id, displayName, baseTypes (Block FQNs), script, and optional style. Paths are relative to
+    the add-on root. The BlockML extension reads these entries without activating the add-on.
+
+    # Renderer selection
+
+    For the active file the host asks the language server for the Block FQN, its base type chain
+    (nearest first), and its declared contracts. A renderer matches when one of its baseTypes is
+    the Block itself, a base type, or a contract. The most specific match wins; ties and manual
+    switching use the Select Preview Renderer command. The built-in generic renderer matches
+    org.blockml.bml.core.Block and therefore loses to every specialised renderer.
+
+    # Webview renderer API
+
+    The host page loads the selected renderer script after its own script. The renderer
+    registers itself with:
+
+    - blockml.preview.registerRenderer(id, renderer)
+    - renderer.render(container, data, context): required, called after every model update
+      with the same container element. The renderer decides whether to update incrementally.
+    - renderer.dispose(): optional, called before the page is torn down.
+
+    data is the blockml/blockModel result (uri, version, status, info, document,
+    effectiveMembers, diagnostics) plus prepared, the optional output of the host provider.
+    While the file has parse errors and no document, render is not called; the previous
+    output stays visible under an error banner.
+
+    context offers revealSource(location) to jump to a BOM source location, getState and
+    setState for state that survives reloads, postMessage(message) to the host provider, and
+    onMessage(handler) for messages from it.
+
+    # Host API
+
+    activate() of the BlockML extension returns an object with apiVersion, getBlockInfo(uri),
+    getBlockModel(uri), and registerPreviewProvider(rendererId, provider). A provider is only
+    needed for work that cannot run in the webview, for example geometry generation with
+    native tools. provider.prepare(model, token) returns the prepared payload;
+    provider.onDidReceiveMessage(message, preview) handles messages from the webview. The host
+    activates the add-on before it calls prepare.
+
+    # Labels
+
+    VS Code menu labels are static. Commands and menus therefore carry generic titles such as
+    Open Preview. Renderer-specific wording appears in the preview tab title (renderer
+    displayName and file name) and in the renderer picker.
+
+    # Limits
+
+    The preview sees unsaved changes of its own file only. Unsaved edits in other files, for
+    example a base Block, appear after they are saved.
+  </documentation>
+  <references>
+    <see type="contrib:PreviewContribution" relation="Defines">
+      Preview host contribution.
+    </see>
+    <see type="contrib:PreviewRenderer" relation="Defines">
+      Renderer manifest entry.
+    </see>
+    <see type="doc:V3Scope" relation="SeeAlso">
+      V3 milestone overview.
+    </see>
+  </references>
+</doc:PreviewExtensionPoint>

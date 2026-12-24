@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+Preview for BML files and an extension point for preview add-ons.
+
+- *Open Preview* / *Open Preview to the Side* with editor title button, context menus, and `Cmd/Ctrl+Shift+V` / `Cmd/Ctrl+K V`; the button appears only when a renderer supports the active file
+- Built-in *Block Overview* renderer (base type chain, contracts, documentation, effective members; click a member to jump to its source); setting `blockml.preview.enableGenericPreview`
+- `contributes.blockmlPreviews` extension point: add-ons declare renderers for base Blocks, the most specific match wins, *Select Preview Renderer* switches between matches
+- `activate()` returns an API (`getBlockInfo`, `getBlockModel`, `registerPreviewProvider`) so add-ons share the BlockML language server
+- Live refresh on edits (setting `blockml.preview.updateDelay`) and on `blockml/modelChanged`; previews are restored after a reload
+- Requires `@blockml/lsp` 0.9.23 (`blockml/blockInfo`, `blockml/blockModel`)
+
 Unused `xmlns:<prefix>` declarations on the document root fade / desaturate when the
 prefix is not used as a QName in the file (standard LSP `unnecessary` modifier).
 Requires `@blockml/lsp` that exports `SEMANTIC_TOKEN_MODIFIERS`.

@@ -1,0 +1,96 @@
+.blockml-generic {
+  padding: 16px 24px 32px;
+  max-width: 960px;
+}
+
+.blockml-generic h1 {
+  margin: 0;
+  font-size: 1.8em;
+  font-weight: 600;
+}
+
+.blockml-generic h2 {
+  margin: 20px 0 8px;
+  font-size: 1em;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vscode-descriptionForeground);
+}
+
+.blockml-generic .fqn {
+  margin-top: 2px;
+  font-family: var(--vscode-editor-font-family);
+  color: var(--vscode-descriptionForeground);
+}
+
+.blockml-generic .is {
+  margin: 8px 0 0;
+  font-style: italic;
+}
+
+.blockml-generic .badge {
+  margin-left: 8px;
+  padding: 1px 6px;
+  border-radius: 8px;
+  font-size: 0.45em;
+  vertical-align: middle;
+  background: var(--vscode-badge-background);
+  color: var(--vscode-badge-foreground);
+}
+
+.blockml-generic .chain {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.blockml-generic .chip {
+  padding: 2px 8px;
+  border-radius: 10px;
+  font-family: var(--vscode-editor-font-family);
+  background: var(--vscode-textCodeBlock-background);
+}
+
+.blockml-generic .documentation {
+  white-space: pre-wrap;
+  font-family: var(--vscode-font-family);
+}
+
+.blockml-generic table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.blockml-generic td {
+  padding: 3px 8px;
+  border-bottom: 1px solid var(--vscode-panel-border);
+  vertical-align: top;
+}
+
+.blockml-generic td.name,
+.blockml-generic td.type {
+  font-family: var(--vscode-editor-font-family);
+  white-space: nowrap;
+}
+
+.blockml-generic td.type,
+.blockml-generic td.origin {
+  color: var(--vscode-descriptionForeground);
+}
+
+.blockml-generic td.detail {
+  word-break: break-word;
+}
+
+.blockml-generic tr.inherited td.name {
+  opacity: 0.75;
+}
+
+.blockml-generic tr.navigable {
+  cursor: pointer;
+}
+
+.blockml-generic tr.navigable:hover {
+  background: var(--vscode-list-hoverBackground);
+}

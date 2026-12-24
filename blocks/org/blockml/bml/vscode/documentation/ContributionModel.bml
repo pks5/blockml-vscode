@@ -43,6 +43,10 @@
     • ConfigurationContribution / Setting → contributes.configuration (SSOT for all settings)
     • CommandContribution → contributes.commands
     • KeybindingContribution → contributes.keybindings
+    • MenuContribution → contributes.menus[menuId] entries (static labels from the command)
+    • PreviewContribution → preview webview host in src/preview/*, activation event
+      onWebviewPanel:viewType, and the built-in renderers as contributes.blockmlPreviews entries
+      (PreviewRenderer); add-ons use the same key in their own package.json
     • LanguageServerContribution → vscode-languageclient bootstrap (not a package.json key alone)
     • NavigationContribution → LSP definition/references expectations + optional client providers
     • SemanticHighlightingContribution → semantic token legend

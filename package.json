@@ -1,6 +1,6 @@
 {
   "name": "blockml",
-  "version": "0.9.11",
+  "version": "0.9.23",
   "description": "Language support for BlockML (BML) — syntax highlighting, diagnostics via language server, and file icons.",
   "displayName": "BlockML",
   "publisher": "blockml",
@@ -9,7 +9,8 @@
   "main": "./out/extension.js",
   "activationEvents": [
     "onLanguage:bml",
-    "workspaceContains:**/*.bml"
+    "workspaceContains:**/*.bml",
+    "onWebviewPanel:blockml.preview"
   ],
   "repository": {
     "type": "git",
@@ -272,9 +273,145 @@
           "default": true,
           "description": "Enable semantic highlighting on top of the TextMate grammar (V2). Uses the BlockML classifier locally so nested files keep position-based colors.",
           "scope": "window"
+        },
+        "blockml.preview.enableGenericPreview": {
+          "type": "boolean",
+          "default": true,
+          "description": "Offer the built-in Block overview preview for BML files that no add-on renderer supports.",
+          "scope": "window"
+        },
+        "blockml.preview.updateDelay": {
+          "type": "integer",
+          "default": 300,
+          "description": "Delay in milliseconds after the last edit before the preview refreshes.",
+          "scope": "window"
         }
       }
-    }
+    },
+    "commands": [
+      {
+        "command": "blockml.preview.open",
+        "title": "Open Preview",
+        "category": "BlockML",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "blockml.preview.openToSide",
+        "title": "Open Preview to the Side",
+        "category": "BlockML",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "blockml.preview.showSource",
+        "title": "Show Source",
+        "category": "BlockML",
+        "icon": "$(go-to-file)"
+      },
+      {
+        "command": "blockml.preview.refresh",
+        "title": "Refresh Preview",
+        "category": "BlockML",
+        "icon": "$(refresh)"
+      },
+      {
+        "command": "blockml.preview.selectRenderer",
+        "title": "Select Preview Renderer",
+        "category": "BlockML",
+        "icon": "$(list-selection)"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "blockml.preview.openToSide",
+          "when": "editorLangId == 'bml' && blockml.previewAvailable",
+          "group": "navigation"
+        },
+        {
+          "command": "blockml.preview.showSource",
+          "when": "activeWebviewPanelId == 'blockml.preview'",
+          "group": "navigation"
+        },
+        {
+          "command": "blockml.preview.refresh",
+          "when": "activeWebviewPanelId == 'blockml.preview'",
+          "group": "navigation"
+        },
+        {
+          "command": "blockml.preview.selectRenderer",
+          "when": "activeWebviewPanelId == 'blockml.preview'",
+          "group": "1_blockml"
+        }
+      ],
+      "editor/context": [
+        {
+          "command": "blockml.preview.openToSide",
+          "when": "editorLangId == 'bml' && blockml.previewAvailable",
+          "group": "1_blockml@1"
+        }
+      ],
+      "editor/title/context": [
+        {
+          "command": "blockml.preview.open",
+          "when": "resourceLangId == 'bml'",
+          "group": "1_open"
+        }
+      ],
+      "explorer/context": [
+        {
+          "command": "blockml.preview.open",
+          "when": "resourceLangId == 'bml'",
+          "group": "navigation"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "blockml.preview.open",
+          "when": "editorLangId == 'bml'"
+        },
+        {
+          "command": "blockml.preview.openToSide",
+          "when": "editorLangId == 'bml'"
+        },
+        {
+          "command": "blockml.preview.showSource",
+          "when": "activeWebviewPanelId == 'blockml.preview'"
+        },
+        {
+          "command": "blockml.preview.refresh",
+          "when": "activeWebviewPanelId == 'blockml.preview'"
+        },
+        {
+          "command": "blockml.preview.selectRenderer",
+          "when": "activeWebviewPanelId == 'blockml.preview'"
+        }
+      ]
+    },
+    "keybindings": [
+      {
+        "command": "blockml.preview.open",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "editorLangId == 'bml' && blockml.previewAvailable"
+      },
+      {
+        "command": "blockml.preview.openToSide",
+        "key": "ctrl+k v",
+        "mac": "cmd+k v",
+        "when": "editorLangId == 'bml' && blockml.previewAvailable"
+      }
+    ],
+    "blockmlPreviews": [
+      {
+        "id": "blockml.generic",
+        "displayName": "Block Overview",
+        "baseTypes": [
+          "org.blockml.bml.core.Block"
+        ],
+        "script": "./media/preview/generic.js",
+        "style": "./media/preview/generic.css"
+      }
+    ]
   },
   "publishConfig": {
     "access": "public"
@@ -287,14 +424,14 @@
     "validate": "blockml validate"
   },
   "dependencies": {
-    "@blockml/lsp": "^0.9.11",
+    "@blockml/lsp": "^0.9.23",
     "vscode-languageclient": "^9.0.1"
   },
   "devDependencies": {
-    "@blockml/core": "^1.4.1",
+    "@blockml/core": "^1.4.7",
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.85.0",
     "typescript": "^5.7.0",
-    "@blockml/cli": "^0.9.11"
+    "@blockml/cli": "^0.9.23"
   }
 }

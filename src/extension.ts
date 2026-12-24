@@ -16,6 +16,9 @@ import {
   type LanguageClientOptions,
   type ServerOptions,
 } from "vscode-languageclient/node";
+import type { BlockmlExtensionApi } from "./api";
+import { BlockModelClient } from "./preview/blockModelClient";
+import { PreviewManager } from "./preview/previewManager";
 
 let client: LanguageClient | undefined;
 
@@ -136,13 +139,15 @@ function activateSemanticHighlighting(context: ExtensionContext): void {
     });
 }
 
-function activateLanguageServer(context: ExtensionContext): void {
+async function activateLanguageServer(
+  context: ExtensionContext,
+): Promise<LanguageClient | undefined> {
   const enableLanguageServer = workspace
     .getConfiguration("blockml.bml")
     .get<boolean>("enableLanguageServer", true);
 
   if (!enableLanguageServer) {
-    return;
+    return undefined;
   }
 
   const serverModule = context.asAbsolutePath(
@@ -189,12 +194,16 @@ function activateLanguageServer(context: ExtensionContext): void {
   );
 
   context.subscriptions.push(client);
-  void client.start();
+  await client.start();
+  return client;
 }
 
-export function activate(context: ExtensionContext): void {
+export function activate(context: ExtensionContext): BlockmlExtensionApi {
   activateSemanticHighlighting(context);
-  activateLanguageServer(context);
+  const modelClient = new BlockModelClient(activateLanguageServer(context));
+  const previews = new PreviewManager(context, modelClient);
+  context.subscriptions.push(modelClient, previews);
+  return previews.api();
 }
 
 export function deactivate(): Thenable<void> | undefined {
