@@ -1,0 +1,50 @@
+<!--BlockML VS Code — preview action declaration
+
+  FQN: org.blockml.bml.vscode.contribution.PreviewAction-->
+<contrib:PreviewAction xmlns="http://blockml.org/bml"
+  xmlns:contrib="org.blockml.bml.vscode.contribution"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:doc="org.blockml.bml.vscode.documentation"
+  xmlns:type="org.blockml.bml.type">
+
+  <baseType>
+    core:Block
+  </baseType>
+  <is>
+    A renderer-specific action in the BlockML preview
+  </is>
+  <documentation>
+    Declared under a PreviewRenderer, for example Download STL. VS Code menu labels are static,
+    so the BlockML extension contributes one generic Preview Actions button and command. It lists
+    the actions of the active preview's renderer with their own titles, or runs the action
+    directly when the renderer declares only one.
+
+    Running an action calls onDidRunAction of the renderer's host provider and the onAction
+    handlers of the webview renderer.
+  </documentation>
+  <references>
+    <see type="contrib:PreviewRenderer" relation="SeeAlso">
+      Renderer that declares the action.
+    </see>
+    <see type="doc:PreviewExtensionPoint" relation="AuthoringGuide">
+      Add-on contract including actions.
+    </see>
+  </references>
+  <properties>
+    <actionId type="type:Text">
+      <documentation>
+        Action id, unique within the renderer (for example downloadStl).
+      </documentation>
+    </actionId>
+    <title type="type:Text">
+      <documentation>
+        Title shown in the action picker.
+      </documentation>
+    </title>
+    <icon type="type:Text">
+      <documentation>
+        Optional codicon shown in the action picker (for example $(cloud-download)).
+      </documentation>
+    </icon>
+  </properties>
+</contrib:PreviewAction>

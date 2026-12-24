@@ -84,6 +84,7 @@ describe("PreviewManager", () => {
       "blockml.preview.showSource",
       "blockml.preview.refresh",
       "blockml.preview.selectRenderer",
+      "blockml.preview.runAction",
     ]) {
       expect(mock.command(id), id).toBeTypeOf("function");
     }
@@ -447,6 +448,218 @@ describe("PreviewManager", () => {
       manager.api().registerPreviewProvider("machineblocks.preview", second);
       first.dispose();
       expect(manager.providerFor("machineblocks.preview")).toBe(second);
+    });
+  });
+
+  describe("actions", () => {
+    const stl = { id: "downloadStl", title: "Download STL", icon: "$(cloud-download)" };
+    const threeMf = { id: "download3mf", title: "Download 3MF" };
+
+    function withActions(actions: object[]) {
+      extensions.all[1] = createExtension("machineblocks.machineblocks", {
+        blockmlPreviews: [{ ...machineManifest(), actions }],
+      });
+    }
+
+    function actionsContext(): unknown[] {
+      return commands.executeCommand.mock.calls
+        .filter(([id, key]) => id === "setContext" && key === "blockml.previewHasActions")
+        .map(([, , value]) => value);
+    }
+
+    it("tracks whether the active preview's renderer has actions", async () => {
+      withActions([stl]);
+      createManager();
+      await run("blockml.preview.open", uri);
+      expect(actionsContext().at(-1)).toBe(true);
+
+      window.showQuickPick.mockImplementationOnce(async (items: any[]) => items[1]);
+      await run("blockml.preview.selectRenderer");
+      expect(actionsContext().at(-1)).toBe(false);
+
+      panels[0]!.setActive(false);
+      panels[0]!.dispose();
+      expect(actionsContext().at(-1)).toBe(false);
+    });
+
+    it("runs the only action directly", async () => {
+      withActions([stl]);
+      const manager = createManager();
+      const provider = { onDidRunAction: vi.fn() };
+      manager.api().registerPreviewProvider("machineblocks.preview", provider);
+      await run("blockml.preview.open", uri);
+
+      await run("blockml.preview.runAction");
+
+      expect(window.showQuickPick).not.toHaveBeenCalled();
+      expect(provider.onDidRunAction).toHaveBeenCalledWith("downloadStl", expect.anything());
+      expect(panels[0]!.webview.postMessage).toHaveBeenCalledWith({
+        type: "action",
+        actionId: "downloadStl",
+      });
+    });
+
+    it("offers a picker with the renderer's action titles", async () => {
+      withActions([stl, threeMf]);
+      const manager = createManager();
+      const provider = { onDidRunAction: vi.fn() };
+      manager.api().registerPreviewProvider("machineblocks.preview", provider);
+      await run("blockml.preview.open", uri);
+
+      await run("blockml.preview.runAction");
+      expect(provider.onDidRunAction).not.toHaveBeenCalled();
+      const items = (window.showQuickPick.mock.calls[0] as any[])[0];
+      expect(items.map((item: any) => item.label)).toEqual([
+        "$(cloud-download) Download STL",
+        "Download 3MF",
+      ]);
+
+      window.showQuickPick.mockImplementationOnce(async (items: any[]) => items[1]);
+      await run("blockml.preview.runAction");
+      expect(provider.onDidRunAction).toHaveBeenCalledWith("download3mf", expect.anything());
+    });
+
+    it("runs an action by id and reports unknown ids", async () => {
+      withActions([stl, threeMf]);
+      const manager = createManager();
+      const provider = { onDidRunAction: vi.fn() };
+      manager.api().registerPreviewProvider("machineblocks.preview", provider);
+      await run("blockml.preview.open", uri);
+
+      await run("blockml.preview.runAction", "download3mf");
+      expect(provider.onDidRunAction).toHaveBeenCalledWith("download3mf", expect.anything());
+
+      await run("blockml.preview.runAction", "missing");
+      expect(window.showWarningMessage).toHaveBeenCalledWith(
+        "The active preview has no action missing.",
+      );
+    });
+
+    it("reports when there is no action to run", async () => {
+      createManager();
+      await run("blockml.preview.runAction");
+      await run("blockml.preview.open", uri);
+      await run("blockml.preview.runAction");
+      expect(window.showInformationMessage).toHaveBeenCalledTimes(2);
+      expect(window.showInformationMessage).toHaveBeenCalledWith(
+        "The active preview has no actions.",
+      );
+    });
+
+    it("shows provider failures", async () => {
+      withActions([stl]);
+      const manager = createManager();
+      manager.api().registerPreviewProvider("machineblocks.preview", {
+        onDidRunAction: () => Promise.reject(new Error("no mesh")),
+      });
+      await run("blockml.preview.open", uri);
+      await run("blockml.preview.runAction");
+      await flush();
+      expect(window.showErrorMessage).toHaveBeenCalledWith("Download STL failed: Error: no mesh");
+    });
+
+    it("updates the context key when renderers change", async () => {
+      createManager();
+      await run("blockml.preview.open", uri);
+      expect(actionsContext().at(-1)).toBe(false);
+      withActions([stl]);
+      mock.changeExtensions([...extensions.all]);
+      expect(actionsContext().at(-1)).toBe(true);
+    });
+  });
+
+  describe("refreshPreviews", () => {
+    it("refreshes the previews of one file or all previews", async () => {
+      const manager = createManager();
+      const other = Uri.file("/workspace/blocks/Other.bml");
+      await run("blockml.preview.open", uri);
+      await run("blockml.preview.open", other);
+      client.blockModel.mockClear();
+
+      await manager.api().refreshPreviews(uri);
+      expect(client.blockModel.mock.calls).toEqual([[uri]]);
+
+      client.blockModel.mockClear();
+      await manager.api().refreshPreviews();
+      expect(client.blockModel).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe("saveFile", () => {
+    const target = Uri.file("/workspace/blocks/org/example/Gear.stl");
+
+    async function openPreview(manager: PreviewManager) {
+      await run("blockml.preview.open", uri);
+      const preview = [...(manager as any).previews][0];
+      return preview;
+    }
+
+    it("asks for a target next to the previewed file and writes bytes", async () => {
+      const manager = createManager();
+      const preview = await openPreview(manager);
+      window.showSaveDialog.mockResolvedValueOnce(target);
+      const data = new Uint8Array([1, 2, 3]);
+
+      const saved = await manager.saveFile(preview, {
+        suggestedName: "../Gear.stl",
+        data,
+        filters: { STL: ["stl"] },
+      });
+
+      expect(saved).toBe(target);
+      expect(window.showSaveDialog).toHaveBeenCalledWith({
+        defaultUri: target,
+        filters: { STL: ["stl"] },
+      });
+      expect(workspace.fs.writeFile).toHaveBeenCalledWith(target, data);
+    });
+
+    it("encodes text and array buffers", async () => {
+      const manager = createManager();
+      const preview = await openPreview(manager);
+      window.showSaveDialog.mockResolvedValue(target);
+
+      await manager.saveFile(preview, { suggestedName: "a.json", data: "{}" });
+      expect(workspace.fs.writeFile).toHaveBeenLastCalledWith(target, new TextEncoder().encode("{}"));
+
+      await manager.saveFile(preview, { suggestedName: "a.bin", data: new Uint8Array([9]).buffer });
+      expect(workspace.fs.writeFile).toHaveBeenLastCalledWith(target, new Uint8Array([9]));
+    });
+
+    it("returns undefined when the user cancels", async () => {
+      const manager = createManager();
+      const preview = await openPreview(manager);
+      expect(await manager.saveFile(preview, { suggestedName: "a.stl", data: "" })).toBeUndefined();
+      expect(workspace.fs.writeFile).not.toHaveBeenCalled();
+    });
+
+    it("rejects invalid options", async () => {
+      const manager = createManager();
+      const preview = await openPreview(manager);
+      for (const options of [
+        undefined,
+        { suggestedName: "", data: "" },
+        { suggestedName: "a", data: 1 },
+        { suggestedName: "a", data: "", filters: { STL: "stl" } },
+        { suggestedName: "a", data: "", filters: { STL: [1] } },
+      ]) {
+        await expect(manager.saveFile(preview, options)).rejects.toThrow("saveFile needs");
+      }
+      expect(window.showSaveDialog).not.toHaveBeenCalled();
+    });
+
+    it("reports write failures", async () => {
+      const manager = createManager();
+      const preview = await openPreview(manager);
+      window.showSaveDialog.mockResolvedValueOnce(target);
+      workspace.fs.writeFile.mockRejectedValueOnce(new Error("read-only"));
+
+      await expect(manager.saveFile(preview, { suggestedName: "a.stl", data: "" })).rejects.toThrow(
+        "read-only",
+      );
+      expect(window.showErrorMessage).toHaveBeenCalledWith(
+        `Could not save ${target.fsPath}: Error: read-only`,
+      );
     });
   });
 

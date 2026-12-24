@@ -6,7 +6,7 @@ import {
   type Disposable,
   type Extension,
 } from "vscode";
-import type { BlockInfo, PreviewRendererManifest } from "../api";
+import type { BlockInfo, PreviewActionManifest, PreviewRendererManifest } from "../api";
 
 export const EXTENSION_POINT = "blockmlPreviews";
 export const GENERIC_RENDERER_ID = "blockml.generic";
@@ -21,6 +21,15 @@ export interface RendererMatch {
   rank: number;
 }
 
+function isAction(value: unknown): value is PreviewActionManifest {
+  const action = value as Partial<PreviewActionManifest> | undefined;
+  return (
+    typeof action?.id === "string" &&
+    typeof action.title === "string" &&
+    (action.icon === undefined || typeof action.icon === "string")
+  );
+}
+
 function isManifest(value: unknown): value is PreviewRendererManifest {
   const entry = value as Partial<PreviewRendererManifest> | undefined;
   return (
@@ -29,7 +38,11 @@ function isManifest(value: unknown): value is PreviewRendererManifest {
     typeof entry.script === "string" &&
     (entry.style === undefined || typeof entry.style === "string") &&
     Array.isArray(entry.baseTypes) &&
-    entry.baseTypes.every((type) => typeof type === "string")
+    entry.baseTypes.every((type) => typeof type === "string") &&
+    (entry.actions === undefined ||
+      (Array.isArray(entry.actions) &&
+        entry.actions.every(isAction) &&
+        new Set(entry.actions.map((action) => action.id)).size === entry.actions.length))
   );
 }
 

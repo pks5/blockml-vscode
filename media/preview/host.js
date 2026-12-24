@@ -13,6 +13,11 @@
   const renderers = new Map();
   /** @type {Array<(message: unknown) => void>} */
   const messageHandlers = [];
+  /** @type {Array<(actionId: string) => void>} */
+  const actionHandlers = [];
+  /** @type {Map<number, { resolve: (uri: string | undefined) => void, reject: (error: Error) => void }>} */
+  const saveRequests = new Map();
+  let nextSaveRequestId = 1;
   /** @type {any} */
   let pendingData;
   let rendering = Promise.resolve();
@@ -42,6 +47,24 @@
     /** @param {(message: unknown) => void} handler */
     onMessage(handler) {
       messageHandlers.push(handler);
+    },
+    /** @param {(actionId: string) => void} handler */
+    onAction(handler) {
+      actionHandlers.push(handler);
+    },
+    /**
+     * @param {{ suggestedName: string, data: Uint8Array | ArrayBuffer | ArrayBufferView | string, filters?: Record<string, string[]> }} options
+     * @returns {Promise<string | undefined>}
+     */
+    saveFile(options) {
+      const data = ArrayBuffer.isView(options.data)
+        ? new Uint8Array(options.data.buffer, options.data.byteOffset, options.data.byteLength)
+        : options.data;
+      const requestId = nextSaveRequestId++;
+      return new Promise((resolve, reject) => {
+        saveRequests.set(requestId, { resolve, reject });
+        vscode.postMessage({ type: "saveFile", requestId, options: { ...options, data } });
+      });
     },
   };
 
@@ -127,6 +150,25 @@
       case "rendererMessage":
         messageHandlers.forEach((handler) => handler(message.message));
         break;
+      case "action":
+        actionHandlers.forEach((handler) => {
+          try {
+            handler(message.actionId);
+          } catch (error) {
+            showBanner("error", `Action ${message.actionId} failed: ${String(error)}`);
+          }
+        });
+        break;
+      case "saveFileResult": {
+        const request = saveRequests.get(message.requestId);
+        saveRequests.delete(message.requestId);
+        if (message.error) {
+          request?.reject(new Error(message.error));
+        } else {
+          request?.resolve(message.uri);
+        }
+        break;
+      }
     }
   });
 

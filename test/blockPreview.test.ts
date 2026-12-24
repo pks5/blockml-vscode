@@ -13,7 +13,11 @@ describe("BlockPreview", () => {
   let machine: RegisteredRenderer;
   let client: ReturnType<typeof fakeModelClient>;
   let provider: PreviewHostProvider | undefined;
-  let host: BlockPreviewHost & { revealSource: ReturnType<typeof vi.fn>; isStale: ReturnType<typeof vi.fn> };
+  let host: BlockPreviewHost & {
+    revealSource: ReturnType<typeof vi.fn>;
+    isStale: ReturnType<typeof vi.fn>;
+    saveFile: ReturnType<typeof vi.fn>;
+  };
 
   beforeEach(() => {
     mock.reset();
@@ -37,6 +41,7 @@ describe("BlockPreview", () => {
       providerFor: () => provider,
       isStale: vi.fn(() => false),
       revealSource: vi.fn(),
+      saveFile: vi.fn(async () => undefined),
     };
   });
 
@@ -206,6 +211,88 @@ describe("BlockPreview", () => {
 
       expect(provider.onDidReceiveMessage).toHaveBeenCalledWith({ ping: 1 }, preview);
       expect(lastMessage(panel)).toEqual({ type: "rendererMessage", message: { pong: 1 } });
+    });
+
+    it("answers saveFile requests with the saved URI", async () => {
+      host.saveFile.mockResolvedValueOnce(Uri.file("/workspace/Gear.stl"));
+      const { panel, preview } = open();
+      const options = { suggestedName: "Gear.stl", data: "solid" };
+
+      panel.receive({ type: "saveFile", requestId: 7, options });
+      await flush();
+
+      expect(host.saveFile).toHaveBeenCalledWith(preview, options);
+      expect(lastMessage(panel)).toEqual({
+        type: "saveFileResult",
+        requestId: 7,
+        uri: "file:///workspace/Gear.stl",
+        error: undefined,
+      });
+    });
+
+    it("answers failed or cancelled saveFile requests", async () => {
+      const { panel } = open();
+      host.saveFile.mockRejectedValueOnce(new Error("disk full"));
+      panel.receive({ type: "saveFile", requestId: 1, options: {} });
+      await flush();
+      expect(lastMessage(panel)).toEqual({
+        type: "saveFileResult",
+        requestId: 1,
+        uri: undefined,
+        error: "disk full",
+      });
+
+      host.saveFile.mockRejectedValueOnce("nope");
+      panel.receive({ type: "saveFile", requestId: 2, options: {} });
+      await flush();
+      expect(lastMessage(panel)).toMatchObject({ requestId: 2, error: "nope" });
+
+      panel.receive({ type: "saveFile", requestId: 3, options: {} });
+      await flush();
+      expect(lastMessage(panel)).toMatchObject({ requestId: 3, uri: undefined, error: undefined });
+    });
+
+    it("drops saveFile results after dispose", async () => {
+      let resolve: (uri: Uri) => void = () => {};
+      host.saveFile.mockReturnValueOnce(new Promise((r) => (resolve = r)));
+      const { panel, preview } = open();
+      panel.receive({ type: "saveFile", requestId: 1, options: {} });
+      preview.dispose();
+      resolve(Uri.file("/x"));
+      await flush();
+      expect(panel.webview.postMessage).not.toHaveBeenCalled();
+    });
+  });
+
+  describe("runAction", () => {
+    it("activates the add-on and notifies the webview and the provider", async () => {
+      const { panel, preview } = open(machine);
+      provider = { onDidRunAction: vi.fn() };
+
+      await preview.runAction("downloadStl");
+
+      expect(machine.extension.activate).toHaveBeenCalled();
+      expect(lastMessage(panel)).toEqual({ type: "action", actionId: "downloadStl" });
+      expect(provider.onDidRunAction).toHaveBeenCalledWith("downloadStl", preview);
+    });
+
+    it("works without a provider and propagates provider errors", async () => {
+      const { panel, preview } = open();
+      await preview.runAction("a");
+      expect(lastMessage(panel)).toEqual({ type: "action", actionId: "a" });
+
+      provider = { onDidRunAction: vi.fn(async () => Promise.reject(new Error("boom"))) };
+      await expect(preview.runAction("a")).rejects.toThrow("boom");
+    });
+
+    it("does nothing after dispose", async () => {
+      const { panel, preview } = open(machine);
+      provider = { onDidRunAction: vi.fn() };
+      const pending = preview.runAction("a");
+      preview.dispose();
+      await pending;
+      expect(panel.webview.postMessage).not.toHaveBeenCalled();
+      expect(provider.onDidRunAction).not.toHaveBeenCalled();
     });
   });
 

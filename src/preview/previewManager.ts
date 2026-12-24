@@ -17,6 +17,7 @@ import {
   type BlockModel,
   type BlockmlExtensionApi,
   type PreviewHostProvider,
+  type SaveFileOptions,
 } from "../api";
 import { BlockModelClient } from "./blockModelClient";
 import {
@@ -28,9 +29,34 @@ import {
 import { RendererRegistry, type RegisteredRenderer } from "./rendererRegistry";
 
 const AVAILABLE_CONTEXT_KEY = "blockml.previewAvailable";
+const ACTIONS_CONTEXT_KEY = "blockml.previewHasActions";
 
 function isBml(document: TextDocument | undefined): document is TextDocument {
   return document?.languageId === "bml";
+}
+
+function isSaveFileOptions(value: unknown): value is SaveFileOptions {
+  const options = value as Partial<SaveFileOptions> | undefined;
+  return (
+    typeof options?.suggestedName === "string" &&
+    options.suggestedName.length > 0 &&
+    (typeof options.data === "string" ||
+      options.data instanceof Uint8Array ||
+      options.data instanceof ArrayBuffer) &&
+    (options.filters === undefined ||
+      (typeof options.filters === "object" &&
+        Object.values(options.filters).every(
+          (extensions) =>
+            Array.isArray(extensions) && extensions.every((ext) => typeof ext === "string"),
+        )))
+  );
+}
+
+function toBytes(data: SaveFileOptions["data"]): Uint8Array {
+  if (typeof data === "string") {
+    return new TextEncoder().encode(data);
+  }
+  return data instanceof Uint8Array ? data : new Uint8Array(data);
 }
 
 function updateDelay(): number {
@@ -68,6 +94,9 @@ export class PreviewManager implements BlockPreviewHost, Disposable {
       commands.registerCommand("blockml.preview.showSource", () => this.showSource()),
       commands.registerCommand("blockml.preview.refresh", () => this.activePreview?.refresh()),
       commands.registerCommand("blockml.preview.selectRenderer", () => this.selectRenderer()),
+      commands.registerCommand("blockml.preview.runAction", (actionId?: string) =>
+        this.runAction(actionId),
+      ),
       window.registerWebviewPanelSerializer(PREVIEW_VIEW_TYPE, {
         deserializeWebviewPanel: (panel, state: PreviewPanelState | undefined) =>
           this.restore(panel, state),
@@ -78,7 +107,10 @@ export class PreviewManager implements BlockPreviewHost, Disposable {
         this.previews.forEach((preview) => void preview.refresh());
         this.scheduleContextUpdate(0);
       }),
-      this.registry.onDidChange(() => this.scheduleContextUpdate(0)),
+      this.registry.onDidChange(() => {
+        this.scheduleContextUpdate(0);
+        this.updateActionsContext();
+      }),
     );
     this.scheduleContextUpdate(0);
   }
@@ -105,7 +137,33 @@ export class PreviewManager implements BlockPreviewHost, Disposable {
           }
         });
       },
+      refreshPreviews: async (uri) => {
+        const targets = [...this.previews].filter(
+          (preview) => !uri || preview.uri.toString() === uri.toString(),
+        );
+        await Promise.all(targets.map((preview) => preview.refresh()));
+      },
     };
+  }
+
+  async saveFile(preview: BlockPreview, options: unknown): Promise<Uri | undefined> {
+    if (!isSaveFileOptions(options)) {
+      throw new Error("saveFile needs suggestedName and data (bytes or text).");
+    }
+    const target = await window.showSaveDialog({
+      defaultUri: Uri.joinPath(preview.uri, "..", path.basename(options.suggestedName)),
+      filters: options.filters,
+    });
+    if (!target) {
+      return undefined;
+    }
+    try {
+      await workspace.fs.writeFile(target, toBytes(options.data));
+    } catch (error) {
+      void window.showErrorMessage(`Could not save ${target.fsPath}: ${String(error)}`);
+      throw error;
+    }
+    return target;
   }
 
   providerFor(rendererId: string): PreviewHostProvider | undefined {
@@ -176,13 +234,13 @@ export class PreviewManager implements BlockPreviewHost, Disposable {
   private track(preview: BlockPreview): void {
     this.previews.add(preview);
     if (preview.panel.active) {
-      this.activePreview = preview;
+      this.setActivePreview(preview);
     }
     preview.panel.onDidChangeViewState(({ webviewPanel }) => {
       if (webviewPanel.active) {
-        this.activePreview = preview;
+        this.setActivePreview(preview);
       } else if (this.activePreview === preview) {
-        this.activePreview = undefined;
+        this.setActivePreview(undefined);
       }
     });
     preview.onDidDispose(() => {
@@ -190,9 +248,59 @@ export class PreviewManager implements BlockPreviewHost, Disposable {
       clearTimeout(this.refreshTimers.get(preview));
       this.refreshTimers.delete(preview);
       if (this.activePreview === preview) {
-        this.activePreview = undefined;
+        this.setActivePreview(undefined);
       }
     });
+  }
+
+  private setActivePreview(preview: BlockPreview | undefined): void {
+    this.activePreview = preview;
+    this.updateActionsContext();
+  }
+
+  private actionsOf(preview: BlockPreview | undefined) {
+    return (preview && this.registry.get(preview.rendererId)?.actions) || [];
+  }
+
+  private updateActionsContext(): void {
+    const hasActions = this.actionsOf(this.activePreview).length > 0;
+    void commands.executeCommand("setContext", ACTIONS_CONTEXT_KEY, hasActions);
+  }
+
+  private async runAction(actionId: string | undefined): Promise<void> {
+    const preview = this.activePreview;
+    const actions = this.actionsOf(preview);
+    if (!preview || actions.length === 0) {
+      void window.showInformationMessage("The active preview has no actions.");
+      return;
+    }
+    let action = actionId
+      ? actions.find((candidate) => candidate.id === actionId)
+      : actions.length === 1
+        ? actions[0]
+        : undefined;
+    if (actionId && !action) {
+      void window.showWarningMessage(`The active preview has no action ${actionId}.`);
+      return;
+    }
+    if (!action) {
+      const picked = await window.showQuickPick(
+        actions.map((candidate) => ({
+          label: candidate.icon ? `${candidate.icon} ${candidate.title}` : candidate.title,
+          action: candidate,
+        })),
+        { placeHolder: "Run a preview action" },
+      );
+      action = picked?.action;
+    }
+    if (!action) {
+      return;
+    }
+    try {
+      await preview.runAction(action.id);
+    } catch (error) {
+      void window.showErrorMessage(`${action.title} failed: ${String(error)}`);
+    }
   }
 
   private async bestRenderer(uri: Uri, report = true): Promise<RegisteredRenderer | undefined> {
@@ -230,6 +338,7 @@ export class PreviewManager implements BlockPreviewHost, Disposable {
     );
     if (picked) {
       preview.setRenderer(picked.renderer);
+      this.updateActionsContext();
     }
   }
 

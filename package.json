@@ -537,6 +537,12 @@
         "title": "Select Preview Renderer",
         "category": "BlockML",
         "icon": "$(list-selection)"
+      },
+      {
+        "command": "blockml.preview.runAction",
+        "title": "Preview Actions",
+        "category": "BlockML",
+        "icon": "$(tools)"
       }
     ],
     "menus": {
@@ -554,6 +560,11 @@
         {
           "command": "blockml.preview.refresh",
           "when": "activeWebviewPanelId == 'blockml.preview'",
+          "group": "navigation"
+        },
+        {
+          "command": "blockml.preview.runAction",
+          "when": "activeWebviewPanelId == 'blockml.preview' && blockml.previewHasActions",
           "group": "navigation"
         },
         {
@@ -603,6 +614,10 @@
         {
           "command": "blockml.preview.selectRenderer",
           "when": "activeWebviewPanelId == 'blockml.preview'"
+        },
+        {
+          "command": "blockml.preview.runAction",
+          "when": "activeWebviewPanelId == 'blockml.preview' && blockml.previewHasActions"
         }
       ]
     },

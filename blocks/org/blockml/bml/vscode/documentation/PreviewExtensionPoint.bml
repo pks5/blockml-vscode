@@ -26,8 +26,9 @@
 
     The add-on package.json declares extensionDependencies on blockml.blockml and one or more
     entries under contributes.blockmlPreviews. Each entry follows contrib:PreviewRenderer:
-    id, displayName, baseTypes (Block FQNs), script, and optional style. Paths are relative to
-    the add-on root. The BlockML extension reads these entries without activating the add-on.
+    id, displayName, baseTypes (Block FQNs), script, optional style, and optional actions
+    (contrib:PreviewAction with id, title, optional icon). Paths are relative to the add-on
+    root. The BlockML extension reads these entries without activating the add-on.
 
     # Renderer selection
 
@@ -53,23 +54,41 @@
     output stays visible under an error banner.
 
     context offers revealSource(location) to jump to a BOM source location, getState and
-    setState for state that survives reloads, postMessage(message) to the host provider, and
-    onMessage(handler) for messages from it.
+    setState for state that survives reloads, postMessage(message) to the host provider,
+    onMessage(handler) for messages from it, onAction(handler) for declared actions, and
+    saveFile(options) to let the user save generated content.
+
+    saveFile takes suggestedName, data (bytes or text), and optional filters (label to file
+    extensions). The host shows a save dialog next to the previewed file and writes the data.
+    The promise resolves to the saved file URI, or undefined when the user cancels.
+
+    # Actions
+
+    Renderer actions appear behind one generic Preview Actions button in the preview's editor
+    title and in the command palette. With one action the button runs it directly; with several
+    it shows a picker with the action titles. Running an action calls
+    provider.onDidRunAction(actionId, preview) on the host and every webview onAction handler.
 
     # Host API
 
     activate() of the BlockML extension returns an object with apiVersion, getBlockInfo(uri),
-    getBlockModel(uri), and registerPreviewProvider(rendererId, provider). A provider is only
-    needed for work that cannot run in the webview, for example geometry generation with
-    native tools. provider.prepare(model, token) returns the prepared payload;
-    provider.onDidReceiveMessage(message, preview) handles messages from the webview. The host
-    activates the add-on before it calls prepare.
+    getBlockModel(uri), registerPreviewProvider(rendererId, provider), and
+    refreshPreviews(uri). A provider is only needed for work that cannot run in the webview,
+    for example reading generated files or running native tools. provider.prepare(model, token)
+    returns the prepared payload; provider.onDidReceiveMessage(message, preview) handles
+    messages from the webview; provider.onDidRunAction(actionId, preview) handles declared
+    actions. The host activates the add-on before it calls prepare or runs an action.
+
+    The host refreshes previews on edits of the previewed file and on blockml/modelChanged.
+    When an add-on changes inputs of prepare itself, for example after writing a compiled file,
+    it calls refreshPreviews(uri) for that BML file, refreshPreviews() for all previews, or
+    preview.refresh() on a handle it received.
 
     # Labels
 
     VS Code menu labels are static. Commands and menus therefore carry generic titles such as
-    Open Preview. Renderer-specific wording appears in the preview tab title (renderer
-    displayName and file name) and in the renderer picker.
+    Open Preview or Preview Actions. Renderer-specific wording appears in the preview tab title
+    (renderer displayName and file name), in the renderer picker, and in the action picker.
 
     # Limits
 

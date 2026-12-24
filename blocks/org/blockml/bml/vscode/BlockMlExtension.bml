@@ -736,6 +736,7 @@
           <extensionPointKey>blockmlPreviews</extensionPointKey>
           <apiVersion>1</apiVersion>
           <availableContextKey>blockml.previewAvailable</availableContextKey>
+          <actionsContextKey>blockml.previewHasActions</actionsContextKey>
           <renderers>
             <contrib:PreviewRenderer bml:id="genericRenderer">
               <rendererId>blockml.generic</rendererId>
@@ -788,6 +789,14 @@
           <category>BlockML</category>
           <icon>$(list-selection)</icon>
         </contrib:CommandContribution>
+        <contrib:CommandContribution bml:id="runPreviewActionCommand">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <commandId>blockml.preview.runAction</commandId>
+          <title>Preview Actions</title>
+          <category>BlockML</category>
+          <icon>$(tools)</icon>
+        </contrib:CommandContribution>
         <contrib:MenuContribution bml:id="openPreviewToSideEditorTitle">
           <milestone>V3</milestone>
           <enabled>true</enabled>
@@ -810,6 +819,14 @@
           <menuId>editor/title</menuId>
           <commandId>blockml.preview.refresh</commandId>
           <when>activeWebviewPanelId == 'blockml.preview'</when>
+          <group>navigation</group>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="runActionEditorTitle">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>editor/title</menuId>
+          <commandId>blockml.preview.runAction</commandId>
+          <when>activeWebviewPanelId == 'blockml.preview' &amp;&amp; blockml.previewHasActions</when>
           <group>navigation</group>
         </contrib:MenuContribution>
         <contrib:MenuContribution bml:id="selectRendererEditorTitle">
@@ -878,6 +895,13 @@
           <menuId>commandPalette</menuId>
           <commandId>blockml.preview.selectRenderer</commandId>
           <when>activeWebviewPanelId == 'blockml.preview'</when>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="runActionPalette">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>commandPalette</menuId>
+          <commandId>blockml.preview.runAction</commandId>
+          <when>activeWebviewPanelId == 'blockml.preview' &amp;&amp; blockml.previewHasActions</when>
         </contrib:MenuContribution>
         <contrib:KeybindingContribution bml:id="openPreviewKey">
           <milestone>V3</milestone>

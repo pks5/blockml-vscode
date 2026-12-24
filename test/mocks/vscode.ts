@@ -213,6 +213,9 @@ export const workspace = {
   }),
   onDidChangeConfiguration: configurationChanged.event,
   onDidChangeTextDocument: textDocumentChanged.event,
+  fs: {
+    writeFile: vi.fn(async (_uri: Uri, _content: Uint8Array) => undefined),
+  },
 };
 
 export const window = {
@@ -224,7 +227,9 @@ export const window = {
   showTextDocument: vi.fn(async () => undefined),
   showInformationMessage: vi.fn(async () => undefined),
   showWarningMessage: vi.fn(async () => undefined),
+  showErrorMessage: vi.fn(async () => undefined),
   showQuickPick: vi.fn(async () => undefined),
+  showSaveDialog: vi.fn(async (): Promise<Uri | undefined> => undefined),
 };
 
 export const commands = {

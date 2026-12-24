@@ -64,6 +64,11 @@
         Context key set to true while at least one renderer applies to the active BML editor.
       </documentation>
     </availableContextKey>
+    <actionsContextKey type="type:Text">
+      <documentation>
+        Context key set to true while the active preview's renderer declares actions.
+      </documentation>
+    </actionsContextKey>
   </properties>
   <aggregations>
     <renderers type="contrib:PreviewRenderer[]">

@@ -62,5 +62,10 @@
         declared contract.
       </documentation>
     </baseTypes>
+    <actions type="contrib:PreviewAction[]">
+      <documentation>
+        Renderer-specific actions offered through the generic Preview Actions button.
+      </documentation>
+    </actions>
   </aggregations>
 </contrib:PreviewRenderer>

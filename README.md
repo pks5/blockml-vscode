@@ -28,13 +28,20 @@ Other extensions can render specific Blocks without starting their own language 
       "displayName": "MachineBlocks 3D",
       "baseTypes": ["org.machineblocks.bml.MachineBlock"],
       "script": "./media/preview.js",
-      "style": "./media/preview.css"
+      "style": "./media/preview.css",
+      "actions": [
+        { "id": "downloadStl", "title": "Download STL", "icon": "$(cloud-download)" }
+      ]
     }
   ]
 }
 ```
 
-The script runs inside the preview webview and registers itself with `blockml.preview.registerRenderer(id, { render(container, data, context) { … } })`. `data` is the resolved Block from the language server. The most specific renderer wins: the Block itself, then the nearest base type, then contracts. *Select Preview Renderer* switches between matching renderers. Commands, menus, and refresh are provided by this extension. For work that needs the extension host, `activate()` returns an API with `registerPreviewProvider`. See `src/api.ts` for the types.
+The script runs inside the preview webview and registers itself with `blockml.preview.registerRenderer(id, { render(container, data, context) { … } })`. `data` is the resolved Block from the language server. The most specific renderer wins: the Block itself, then the nearest base type, then contracts. *Select Preview Renderer* switches between matching renderers. Commands, menus, and refresh are provided by this extension.
+
+Declared `actions` appear behind the *Preview Actions* button in the preview's title bar. With one action the button runs it directly; with several it shows a picker. The webview renderer receives actions through `context.onAction(handler)` and can write generated files with `context.saveFile({ suggestedName, data, filters })`, which shows a save dialog next to the BML file.
+
+For work that needs the extension host, `activate()` returns an API with `registerPreviewProvider` (`prepare`, `onDidReceiveMessage`, `onDidRunAction`) and `refreshPreviews(uri?)`, for example to reload a preview after the add-on has compiled the file. See `src/api.ts` for the types.
 
 Autocomplete is not implemented yet.
 

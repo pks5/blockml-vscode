@@ -51,6 +51,34 @@ describe("RendererRegistry", () => {
     expect(warn).toHaveBeenCalledTimes(3);
   });
 
+  it("accepts renderer actions and rejects malformed or duplicate ones", () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const actions = [
+      { id: "downloadStl", title: "Download STL", icon: "$(cloud-download)" },
+      { id: "download3mf", title: "Download 3MF" },
+    ];
+    extensions.all = [
+      createExtension("a.a", {
+        blockmlPreviews: [
+          { ...machineManifest(), id: "bad.title", actions: [{ id: "x", title: 1 }] },
+          { ...machineManifest(), id: "bad.icon", actions: [{ id: "x", title: "X", icon: 2 }] },
+          { ...machineManifest(), id: "bad.list", actions: "x" },
+          { ...machineManifest(), id: "bad.duplicate", actions: [actions[0], actions[0]] },
+          { ...machineManifest(), actions },
+        ],
+      }),
+    ];
+    const registry = createRegistry();
+    expect(registry.get("machineblocks.preview")?.actions).toEqual(actions);
+    expect(["bad.title", "bad.icon", "bad.list", "bad.duplicate"].map((id) => registry.get(id))).toEqual([
+      undefined,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+    expect(warn).toHaveBeenCalledTimes(4);
+  });
+
   describe("match", () => {
     beforeEach(() => {
       extensions.all = [

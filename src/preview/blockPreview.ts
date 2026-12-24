@@ -26,12 +26,14 @@ export interface BlockPreviewHost {
   providerFor(rendererId: string): PreviewHostProvider | undefined;
   isStale(model: BlockModel): boolean;
   revealSource(preview: BlockPreview, location: unknown): void;
+  saveFile(preview: BlockPreview, options: unknown): Promise<Uri | undefined>;
 }
 
 type WebviewMessage =
   | { type: "ready" }
   | { type: "revealSource"; location?: unknown }
-  | { type: "rendererMessage"; message: unknown };
+  | { type: "rendererMessage"; message: unknown }
+  | { type: "saveFile"; requestId: number; options: unknown };
 
 function escapeAttribute(value: string): string {
   return value
@@ -121,6 +123,16 @@ export class BlockPreview implements PreviewHandle, Disposable {
     void this.panel.webview.postMessage({ type: "update", data: { ...model, prepared } });
   }
 
+  /** Delivers a declared action to the webview renderer and to the host provider. */
+  async runAction(actionId: string): Promise<void> {
+    const provider = await this.resolveProvider();
+    if (this.isDisposed) {
+      return;
+    }
+    void this.panel.webview.postMessage({ type: "action", actionId });
+    await provider?.onDidRunAction?.(actionId, this);
+  }
+
   private async resolveProvider(): Promise<PreviewHostProvider | undefined> {
     const extension = this.renderer.extension;
     if (!extension.isActive) {
@@ -144,6 +156,22 @@ export class BlockPreview implements PreviewHandle, Disposable {
       case "rendererMessage":
         this.host.providerFor(this.renderer.id)?.onDidReceiveMessage?.(message.message, this);
         break;
+      case "saveFile":
+        void this.saveFile(message.requestId, message.options);
+        break;
+    }
+  }
+
+  private async saveFile(requestId: number, options: unknown): Promise<void> {
+    let uri: string | undefined;
+    let error: string | undefined;
+    try {
+      uri = (await this.host.saveFile(this, options))?.toString();
+    } catch (reason) {
+      error = reason instanceof Error ? reason.message : String(reason);
+    }
+    if (!this.isDisposed) {
+      void this.panel.webview.postMessage({ type: "saveFileResult", requestId, uri, error });
     }
   }
 
