@@ -124,6 +124,39 @@ describe("RendererRegistry", () => {
       expect(registry.match(blockInfo({ fqn: undefined }))).toEqual([]);
     });
 
+    it("skips renderers whose excludeTypes hit the Block, a base type, or a contract", () => {
+      extensions.all = [
+        createExtension("blockml.blockml", { blockmlPreviews: [genericManifest()] }),
+        createExtension("machineblocks.machineblocks", {
+          blockmlPreviews: [
+            {
+              ...machineManifest(),
+              excludeTypes: ["org.example.Presets", "org.example.IConfig"],
+            },
+          ],
+        }),
+      ];
+      const registry = createRegistry();
+      const ids = (info: ReturnType<typeof blockInfo>) =>
+        registry.match(info).map(({ renderer }) => renderer.id);
+
+      expect(ids(blockInfo())).toEqual(["machineblocks.preview", "blockml.generic"]);
+      expect(ids(blockInfo({ fqn: "org.example.Presets" }))).toEqual(["blockml.generic"]);
+      expect(
+        ids(blockInfo({ baseTypeChain: ["org.example.Presets", ...blockInfo().baseTypeChain] })),
+      ).toEqual(["blockml.generic"]);
+      expect(ids(blockInfo({ contracts: ["org.example.IConfig"] }))).toEqual(["blockml.generic"]);
+    });
+
+    it("rejects malformed excludeTypes", () => {
+      const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+      extensions.all = [
+        createExtension("a.a", { blockmlPreviews: [{ ...machineManifest(), excludeTypes: [1] }] }),
+      ];
+      expect(createRegistry().get("machineblocks.preview")).toBeUndefined();
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+
     it("omits the generic renderer when disabled", () => {
       mock.setConfiguration("blockml.preview.enableGenericPreview", false);
       const ids = createRegistry()

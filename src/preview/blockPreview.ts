@@ -200,7 +200,7 @@ export class BlockPreview implements PreviewHandle, Disposable {
       `media-src ${webview.cspSource} data: blob:`,
       `font-src ${webview.cspSource}`,
       `style-src ${webview.cspSource} 'unsafe-inline'`,
-      `script-src 'nonce-${nonce}' ${webview.cspSource} 'wasm-unsafe-eval'`,
+      `script-src 'nonce-${nonce}' ${webview.cspSource} 'wasm-unsafe-eval' blob:`,
       `worker-src ${webview.cspSource} blob:`,
       `connect-src ${webview.cspSource}`,
     ].join("; ");

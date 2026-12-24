@@ -24,20 +24,29 @@ Other extensions can render specific Blocks without starting their own language 
 "contributes": {
   "blockmlPreviews": [
     {
-      "id": "machineblocks.preview",
+      "id": "machineblocks.model",
       "displayName": "MachineBlocks 3D",
-      "baseTypes": ["org.machineblocks.bml.MachineBlock"],
+      "baseTypes": ["com.machineblocks.bml.core.Block"],
+      "excludeTypes": ["com.machineblocks.bml.core.BlockPresets", "com.machineblocks.bml.core.ConfigSet"],
       "script": "./media/preview.js",
       "style": "./media/preview.css",
       "actions": [
         { "id": "downloadStl", "title": "Download STL", "icon": "$(cloud-download)" }
       ]
+    },
+    {
+      "id": "machineblocks.presets",
+      "displayName": "MachineBlocks Presets",
+      "baseTypes": ["com.machineblocks.bml.core.BlockPresets"],
+      "script": "./media/preview.js"
     }
   ]
 }
 ```
 
-The script runs inside the preview webview and registers itself with `blockml.preview.registerRenderer(id, { render(container, data, context) { … } })`. `data` is the resolved Block from the language server. The most specific renderer wins: the Block itself, then the nearest base type, then contracts. *Select Preview Renderer* switches between matching renderers. Commands, menus, and refresh are provided by this extension.
+The script runs inside the preview webview and registers itself with `blockml.preview.registerRenderer(id, { render(container, data, context) { … } })`. `data` is the resolved Block from the language server. The most specific renderer wins: the Block itself, then the nearest base type, then contracts. `excludeTypes` keeps a renderer away from subtypes that need a different view or none. *Select Preview Renderer* switches between matching renderers. Commands, menus, and refresh are provided by this extension.
+
+One add-on can declare several renderers, one per family of Block types. Each has its own title, actions, and host provider; they may share one script that registers every id.
 
 Declared `actions` appear behind the *Preview Actions* button in the preview's title bar. With one action the button runs it directly; with several it shows a picker. The webview renderer receives actions through `context.onAction(handler)` and can write generated files with `context.saveFile({ suggestedName, data, filters })`, which shows a save dialog next to the BML file.
 

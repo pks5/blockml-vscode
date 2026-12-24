@@ -21,6 +21,10 @@ export interface RendererMatch {
   rank: number;
 }
 
+function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
 function isAction(value: unknown): value is PreviewActionManifest {
   const action = value as Partial<PreviewActionManifest> | undefined;
   return (
@@ -37,8 +41,8 @@ function isManifest(value: unknown): value is PreviewRendererManifest {
     typeof entry.displayName === "string" &&
     typeof entry.script === "string" &&
     (entry.style === undefined || typeof entry.style === "string") &&
-    Array.isArray(entry.baseTypes) &&
-    entry.baseTypes.every((type) => typeof type === "string") &&
+    isStringArray(entry.baseTypes) &&
+    (entry.excludeTypes === undefined || isStringArray(entry.excludeTypes)) &&
     (entry.actions === undefined ||
       (Array.isArray(entry.actions) &&
         entry.actions.every(isAction) &&
@@ -107,6 +111,9 @@ export class RendererRegistry implements Disposable {
     const matches: RendererMatch[] = [];
     for (const renderer of this.renderers) {
       if (renderer.id === GENERIC_RENDERER_ID && !genericEnabled) {
+        continue;
+      }
+      if (renderer.excludeTypes?.some((type) => candidates.includes(type))) {
         continue;
       }
       const ranks = renderer.baseTypes

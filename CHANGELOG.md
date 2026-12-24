@@ -7,6 +7,8 @@ Preview for BML files and an extension point for preview add-ons.
 - *Open Preview* / *Open Preview to the Side* with editor title button, context menus, and `Cmd/Ctrl+Shift+V` / `Cmd/Ctrl+K V`; the button appears only when a renderer supports the active file
 - Built-in *Block Overview* renderer (base type chain, contracts, documentation, effective members; click a member to jump to its source); setting `blockml.preview.enableGenericPreview`
 - `contributes.blockmlPreviews` extension point: add-ons declare renderers for base Blocks, the most specific match wins, *Select Preview Renderer* switches between matches
+- Preview CSP allows `blob:` scripts so renderers can run WebAssembly engines in blob workers (OpenSCAD WebAssembly)
+- Several renderers per add-on (one per family of Block types, optionally one shared script); `excludeTypes` keeps a renderer away from subtypes such as preset catalogs
 - `activate()` returns an API (`getBlockInfo`, `getBlockModel`, `registerPreviewProvider`, `refreshPreviews`) so add-ons share the BlockML language server and can reload previews, for example after compiling
 - Renderer `actions` in `blockmlPreviews` behind a generic *Preview Actions* button; delivered to `context.onAction` in the webview and `onDidRunAction` on the host provider
 - `context.saveFile` in the webview: save dialog next to the BML file for generated content such as STL or 3MF

@@ -123,8 +123,20 @@ describe("BlockMlExtension.bml ↔ package.json", () => {
       id: value(renderer, "rendererId"),
       displayName: value(renderer, "displayName"),
       baseTypes: texts(children(renderer, "baseTypes")),
+      ...(children(renderer, "excludeTypes").length > 0
+        ? { excludeTypes: texts(children(renderer, "excludeTypes")) }
+        : {}),
       script: value(renderer, "script"),
       ...(value(renderer, "style") ? { style: value(renderer, "style") } : {}),
+      ...(children(renderer, "actions").length > 0
+        ? {
+            actions: children(renderer, "actions").map((action) => ({
+              id: value(action, "actionId"),
+              title: value(action, "title"),
+              ...(value(action, "icon") ? { icon: value(action, "icon") } : {}),
+            })),
+          }
+        : {}),
     }));
     expect(pkg.contributes[extensionPoint]).toEqual(renderers);
     expect(pkg.activationEvents).toContain(`onWebviewPanel:${value(preview!, "viewType")}`);

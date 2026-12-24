@@ -568,6 +568,97 @@ describe("PreviewManager", () => {
     });
   });
 
+  describe("one add-on with several Block types", () => {
+    const BLOCK = "com.machineblocks.bml.core.Block";
+    const PRESETS = "com.machineblocks.bml.core.BlockPresets";
+    const CONFIG_SET = "com.machineblocks.bml.core.ConfigSet";
+    const brick = Uri.file("/workspace/blocks/Brick.bml");
+    const presets = Uri.file("/workspace/blocks/BrickPresets.bml");
+    const configSet = Uri.file("/workspace/blocks/DefaultConfigSet.bml");
+
+    beforeEach(() => {
+      extensions.all = [
+        Object.assign(createExtension("blockml.blockml", { blockmlPreviews: [genericManifest()] }), {
+          isActive: true,
+        }),
+        createExtension("machineblocks.machineblocks", {
+          blockmlPreviews: [
+            {
+              id: "machineblocks.model",
+              displayName: "MachineBlocks 3D",
+              baseTypes: [BLOCK],
+              excludeTypes: [PRESETS, CONFIG_SET],
+              script: "./dist/preview.js",
+              actions: [{ id: "downloadStl", title: "Download STL" }],
+            },
+            {
+              id: "machineblocks.presets",
+              displayName: "MachineBlocks Presets",
+              baseTypes: [PRESETS],
+              script: "./dist/preview.js",
+            },
+          ],
+        }),
+      ];
+      const chains: Record<string, string[]> = {
+        [brick.toString()]: ["com.machineblocks.bml.core.CompositeBlock", BLOCK],
+        [presets.toString()]: [PRESETS, BLOCK],
+        [configSet.toString()]: [CONFIG_SET, BLOCK],
+      };
+      client.blockInfo.mockImplementation(async (target: Uri) =>
+        blockInfo({
+          uri: target.toString(),
+          fqn: `com.acme.${target.path.split("/").pop()!.replace(".bml", "")}`,
+          baseTypeChain: [...chains[target.toString()]!, "org.blockml.bml.core.Block"],
+        }),
+      );
+    });
+
+    it("opens a different preview per Block type, sharing one script", async () => {
+      createManager();
+      await run("blockml.preview.open", brick);
+      await run("blockml.preview.open", presets);
+      await run("blockml.preview.open", configSet);
+
+      expect(panels.map((panel) => panel.title)).toEqual([
+        "MachineBlocks 3D: Brick.bml",
+        "MachineBlocks Presets: BrickPresets.bml",
+        "Block Overview: DefaultConfigSet.bml",
+      ]);
+      expect(panels[0]!.webview.html).toContain("machineblocks.machineblocks/dist/preview.js");
+      expect(panels[1]!.webview.html).toContain("machineblocks.machineblocks/dist/preview.js");
+    });
+
+    it("keeps host providers and actions per renderer", async () => {
+      const manager = createManager();
+      const model = { prepare: vi.fn(() => "scad") };
+      const table = { prepare: vi.fn(() => "json") };
+      manager.api().registerPreviewProvider("machineblocks.model", model);
+      manager.api().registerPreviewProvider("machineblocks.presets", table);
+
+      await run("blockml.preview.open", brick);
+      panels[0]!.receive({ type: "ready" });
+      await run("blockml.preview.open", presets);
+      panels[1]!.receive({ type: "ready" });
+      await flush();
+
+      expect(model.prepare).toHaveBeenCalledTimes(1);
+      expect(table.prepare).toHaveBeenCalledTimes(1);
+      expect(commands.executeCommand).toHaveBeenLastCalledWith(
+        "setContext",
+        "blockml.previewHasActions",
+        false,
+      );
+      panels[1]!.setActive(false);
+      panels[0]!.setActive(true);
+      expect(commands.executeCommand).toHaveBeenLastCalledWith(
+        "setContext",
+        "blockml.previewHasActions",
+        true,
+      );
+    });
+  });
+
   describe("refreshPreviews", () => {
     it("refreshes the previews of one file or all previews", async () => {
       const manager = createManager();

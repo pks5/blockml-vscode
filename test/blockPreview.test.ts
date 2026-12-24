@@ -73,6 +73,11 @@ describe("BlockPreview", () => {
       );
       expect(html).toContain('href="vscode-webview://test/extensions/machineblocks.machineblocks/media/preview.css"');
       expect(html).toContain("default-src 'none'");
+      expect(html).toContain(
+        `script-src 'nonce-${nonce}' vscode-webview://test 'wasm-unsafe-eval' blob:`,
+      );
+      expect(html).toContain("worker-src vscode-webview://test blob:");
+      expect(html).toContain("connect-src vscode-webview://test");
       expect(html).toContain('data-renderer-id="machineblocks.preview"');
       expect(html).toContain(`data-uri="${BLOCK_URI}"`);
     });

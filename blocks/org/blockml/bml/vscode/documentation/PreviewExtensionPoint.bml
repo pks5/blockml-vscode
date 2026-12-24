@@ -26,17 +26,32 @@
 
     The add-on package.json declares extensionDependencies on blockml.blockml and one or more
     entries under contributes.blockmlPreviews. Each entry follows contrib:PreviewRenderer:
-    id, displayName, baseTypes (Block FQNs), script, optional style, and optional actions
-    (contrib:PreviewAction with id, title, optional icon). Paths are relative to the add-on
-    root. The BlockML extension reads these entries without activating the add-on.
+    id, displayName, baseTypes (Block FQNs), script, optional style, optional excludeTypes
+    (Block FQNs), and optional actions (contrib:PreviewAction with id, title, optional icon).
+    Paths are relative to the add-on root. The BlockML extension reads these entries without
+    activating the add-on.
+
+    # Several Block types in one add-on
+
+    An add-on declares one entry per family of Block types it previews, for example a 3D view
+    for renderable Blocks and a table for preset catalogs. Each entry has its own id,
+    displayName, actions, and optional host provider (registerPreviewProvider per id). Entries
+    may share one script bundle that calls registerRenderer once per id.
 
     # Renderer selection
 
     For the active file the host asks the language server for the Block FQN, its base type chain
-    (nearest first), and its declared contracts. A renderer matches when one of its baseTypes is
-    the Block itself, a base type, or a contract. The most specific match wins; ties and manual
-    switching use the Select Preview Renderer command. The built-in generic renderer matches
+    (nearest first, generic base types as their plain FQN), and its declared contracts. A
+    renderer matches when one of its baseTypes is the Block itself, a base type, or a contract,
+    and none of its excludeTypes is. The most specific match wins; ties and manual switching use
+    the Select Preview Renderer command. The built-in generic renderer matches
     org.blockml.bml.core.Block and therefore loses to every specialised renderer.
+
+    excludeTypes keeps a renderer away from subtypes that extend a supported base type but need
+    a different view or none. Example: a 3D renderer for com.machineblocks.bml.core.Block
+    excludes com.machineblocks.bml.core.BlockPresets and com.machineblocks.bml.core.ConfigSet;
+    a second renderer of the same add-on supports BlockPresets. Without an own renderer such a
+    file falls back to the generic Block Overview.
 
     # Webview renderer API
 
@@ -61,6 +76,19 @@
     saveFile takes suggestedName, data (bytes or text), and optional filters (label to file
     extensions). The host shows a save dialog next to the previewed file and writes the data.
     The promise resolves to the saved file URI, or undefined when the user cancels.
+
+    # Webview resources and security
+
+    The page may load files from the BlockML preview media folder and from the root of the
+    extension that declares the renderer. A renderer finds its own assets relative to the URL of
+    its script (document.currentScript.src), for example a WebAssembly runtime it ships.
+
+    The Content Security Policy allows: scripts with the page nonce, from the webview resource
+    origin, and from blob: URLs; WebAssembly compilation ('wasm-unsafe-eval'); workers from the
+    resource origin and blob: URLs; fetch from the resource origin; images and media from the
+    resource origin, data: and blob: URLs; inline styles. This covers engines that run
+    WebAssembly in a worker started from a blob: URL, such as the OpenSCAD WebAssembly
+    renderer. Network access outside the webview resource origin is not allowed.
 
     # Actions
 

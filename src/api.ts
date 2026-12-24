@@ -57,6 +57,8 @@ export interface PreviewRendererManifest {
   id: string;
   displayName: string;
   baseTypes: string[];
+  /** Block FQNs that disable this renderer, matched like baseTypes. */
+  excludeTypes?: string[];
   script: string;
   style?: string;
   actions?: PreviewActionManifest[];

@@ -19,9 +19,13 @@
     the same way. The BlockML extension reads all entries without activating the add-on.
 
     A renderer applies to a BML file when the file's Block FQN, one of its base types, or one of
-    its declared contracts equals an entry in baseTypes. The most specific match wins: the Block
-    itself, then the nearest base type, then contracts. Ties go to the user's choice via the
-    Select Preview Renderer command.
+    its declared contracts equals an entry in baseTypes, and none of them equals an entry in
+    excludeTypes. The most specific match wins: the Block itself, then the nearest base type,
+    then contracts. Ties go to the user's choice via the Select Preview Renderer command.
+
+    One extension may declare several renderers, one per family of Block types, each with its
+    own script, actions, and host provider. Several renderers may share one script that calls
+    registerRenderer once per rendererId.
   </documentation>
   <references>
     <see type="contrib:PreviewContribution" relation="SeeAlso">
@@ -62,6 +66,13 @@
         declared contract.
       </documentation>
     </baseTypes>
+    <excludeTypes type="type:TextEntity[]">
+      <documentation>
+        Block FQNs that disable this renderer, matched like baseTypes. Use it for subtypes of a
+        supported base type that need a different renderer or none, for example preset
+        catalogs that extend a renderable Block.
+      </documentation>
+    </excludeTypes>
     <actions type="contrib:PreviewAction[]">
       <documentation>
         Renderer-specific actions offered through the generic Preview Actions button.
