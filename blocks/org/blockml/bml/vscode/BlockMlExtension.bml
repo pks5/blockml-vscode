@@ -688,42 +688,42 @@
         </contrib:NavigationContribution>
         <contrib:CommandContribution bml:id="goToDefinitionCommand">
           <milestone>V2</milestone>
-          <enabled>true</enabled>
+          <enabled>false</enabled>
           <commandId>blockml.bml.goToDefinition</commandId>
           <title>Go to Definition</title>
           <category>BlockML</category>
         </contrib:CommandContribution>
         <contrib:CommandContribution bml:id="peekDefinitionCommand">
           <milestone>V2</milestone>
-          <enabled>true</enabled>
+          <enabled>false</enabled>
           <commandId>blockml.bml.peekDefinition</commandId>
           <title>Peek Definition</title>
           <category>BlockML</category>
         </contrib:CommandContribution>
         <contrib:CommandContribution bml:id="findReferencesCommand">
           <milestone>V2</milestone>
-          <enabled>true</enabled>
+          <enabled>false</enabled>
           <commandId>blockml.bml.findReferences</commandId>
           <title>Find All References</title>
           <category>BlockML</category>
         </contrib:CommandContribution>
         <contrib:KeybindingContribution bml:id="goToDefinitionKey">
           <milestone>V2</milestone>
-          <enabled>true</enabled>
+          <enabled>false</enabled>
           <commandId>blockml.bml.goToDefinition</commandId>
           <key>f12</key>
           <when>editorLangId == 'bml'</when>
         </contrib:KeybindingContribution>
         <contrib:KeybindingContribution bml:id="peekDefinitionKey">
           <milestone>V2</milestone>
-          <enabled>true</enabled>
+          <enabled>false</enabled>
           <commandId>blockml.bml.peekDefinition</commandId>
           <key>alt+f12</key>
           <when>editorLangId == 'bml'</when>
         </contrib:KeybindingContribution>
         <contrib:KeybindingContribution bml:id="findReferencesKey">
           <milestone>V2</milestone>
-          <enabled>true</enabled>
+          <enabled>false</enabled>
           <commandId>blockml.bml.findReferences</commandId>
           <key>shift+f12</key>
           <when>editorLangId == 'bml'</when>

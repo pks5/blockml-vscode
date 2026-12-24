@@ -10,3 +10,6 @@ tsconfig.json
 blocks/**
 icons/blockml-marketplace.svg
 **/*.map
+test/**
+coverage/**
+vitest.config.mts

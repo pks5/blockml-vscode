@@ -72,56 +72,183 @@
       }
     ],
     "semanticTokenTypes": [
-      { "id": "root", "description": "BML L0 block root", "superType": "class" },
-      { "id": "blockDeclaration", "description": "BML L1 block declaration (name, type, abstract, …)", "superType": "keyword" },
-      { "id": "blockFacet", "description": "BML L1 block facet (documentation, summary, …)", "superType": "type" },
-      { "id": "blockContainer", "description": "BML L1 block container (subBlocks, references, …)", "superType": "keyword" },
-      { "id": "memberContainer", "description": "BML L1 member container (properties, aggregations, …)", "superType": "keyword" },
-      { "id": "memberName", "description": "BML L2 member name", "superType": "property" },
-      { "id": "memberField", "description": "BML L3 member field identity (type, override, …)", "superType": "keyword" },
-      { "id": "memberFacet", "description": "BML L3 member field facet (documentation, value, …)", "superType": "type" },
-      { "id": "memberSubContainer", "description": "BML L3 member sub-container (composition, …)", "superType": "keyword" },
-      { "id": "domainType", "description": "BML domain type ref (PascalCase at block level)", "superType": "type" },
-      { "id": "compositionInstance", "description": "BML L4 composition instance", "superType": "class" },
-      { "id": "tag", "description": "BML fallback tag", "superType": "type" },
-      { "id": "attribute", "description": "BML attribute name", "superType": "property" },
-      { "id": "stringDouble", "description": "BML double-quoted string", "superType": "string" },
-      { "id": "stringSingle", "description": "BML single-quoted string", "superType": "string" },
-      { "id": "blockComment", "description": "BML block comment", "superType": "comment" },
-      { "id": "interpolation", "description": "BML ${} interpolation", "superType": "keyword" },
-      { "id": "embed", "description": "BML <$ $> embed marker", "superType": "keyword" },
-      { "id": "tagPunctuation", "description": "BML tag punctuation" },
-      { "id": "commentPunctuation", "description": "BML comment punctuation", "superType": "comment" },
-      { "id": "attributeSeparator", "description": "BML attribute =" }
+      {
+        "id": "root",
+        "description": "BML L0 block root",
+        "superType": "class"
+      },
+      {
+        "id": "blockDeclaration",
+        "description": "BML L1 block declaration (name, type, abstract, …)",
+        "superType": "keyword"
+      },
+      {
+        "id": "blockFacet",
+        "description": "BML L1 block facet (documentation, summary, …)",
+        "superType": "type"
+      },
+      {
+        "id": "blockContainer",
+        "description": "BML L1 block container (subBlocks, references, …)",
+        "superType": "keyword"
+      },
+      {
+        "id": "memberContainer",
+        "description": "BML L1 member container (properties, aggregations, …)",
+        "superType": "keyword"
+      },
+      {
+        "id": "memberName",
+        "description": "BML L2 member name",
+        "superType": "property"
+      },
+      {
+        "id": "memberField",
+        "description": "BML L3 member field identity (type, override, …)",
+        "superType": "keyword"
+      },
+      {
+        "id": "memberFacet",
+        "description": "BML L3 member field facet (documentation, value, …)",
+        "superType": "type"
+      },
+      {
+        "id": "memberSubContainer",
+        "description": "BML L3 member sub-container (composition, …)",
+        "superType": "keyword"
+      },
+      {
+        "id": "domainType",
+        "description": "BML domain type ref (PascalCase at block level)",
+        "superType": "type"
+      },
+      {
+        "id": "compositionInstance",
+        "description": "BML L4 composition instance",
+        "superType": "class"
+      },
+      {
+        "id": "tag",
+        "description": "BML fallback tag",
+        "superType": "type"
+      },
+      {
+        "id": "attribute",
+        "description": "BML attribute name",
+        "superType": "property"
+      },
+      {
+        "id": "stringDouble",
+        "description": "BML double-quoted string",
+        "superType": "string"
+      },
+      {
+        "id": "stringSingle",
+        "description": "BML single-quoted string",
+        "superType": "string"
+      },
+      {
+        "id": "blockComment",
+        "description": "BML block comment",
+        "superType": "comment"
+      },
+      {
+        "id": "interpolation",
+        "description": "BML ${} interpolation",
+        "superType": "keyword"
+      },
+      {
+        "id": "embed",
+        "description": "BML <$ $> embed marker",
+        "superType": "keyword"
+      },
+      {
+        "id": "tagPunctuation",
+        "description": "BML tag punctuation"
+      },
+      {
+        "id": "commentPunctuation",
+        "description": "BML comment punctuation",
+        "superType": "comment"
+      },
+      {
+        "id": "attributeSeparator",
+        "description": "BML attribute ="
+      }
     ],
     "semanticTokenModifiers": [
-      { "id": "unnecessary", "description": "Unused xmlns prefix on the document root" }
+      {
+        "id": "unnecessary",
+        "description": "Unused xmlns prefix on the document root"
+      }
     ],
     "semanticTokenScopes": [
       {
         "language": "bml",
         "scopes": {
-          "root": ["entity.name.type.framework.root.bml"],
-          "blockDeclaration": ["keyword.other.block-declaration.bml"],
-          "blockFacet": ["support.type.block-facet.bml"],
-          "blockContainer": ["keyword.other.block-container.bml"],
-          "memberContainer": ["keyword.other.member-container.bml"],
-          "memberName": ["entity.name.member.bml"],
-          "memberField": ["keyword.other.member-field.bml"],
-          "memberFacet": ["support.type.member-facet.bml"],
-          "memberSubContainer": ["keyword.other.member-subcontainer.bml"],
-          "domainType": ["entity.name.type.bml"],
-          "compositionInstance": ["entity.name.type.instance.bml"],
-          "tag": ["entity.name.tag.bml"],
-          "attribute": ["entity.other.attribute-name.bml"],
-          "stringDouble": ["string.quoted.double.bml"],
-          "stringSingle": ["string.quoted.single.bml"],
-          "blockComment": ["comment.block.bml"],
-          "interpolation": ["keyword.other.interpolation.bml"],
-          "embed": ["keyword.control.embed.bml"],
-          "tagPunctuation": ["punctuation.definition.tag.bml"],
-          "commentPunctuation": ["punctuation.definition.comment.bml"],
-          "attributeSeparator": ["punctuation.separator.key-value.bml"]
+          "root": [
+            "entity.name.type.framework.root.bml"
+          ],
+          "blockDeclaration": [
+            "keyword.other.block-declaration.bml"
+          ],
+          "blockFacet": [
+            "support.type.block-facet.bml"
+          ],
+          "blockContainer": [
+            "keyword.other.block-container.bml"
+          ],
+          "memberContainer": [
+            "keyword.other.member-container.bml"
+          ],
+          "memberName": [
+            "entity.name.member.bml"
+          ],
+          "memberField": [
+            "keyword.other.member-field.bml"
+          ],
+          "memberFacet": [
+            "support.type.member-facet.bml"
+          ],
+          "memberSubContainer": [
+            "keyword.other.member-subcontainer.bml"
+          ],
+          "domainType": [
+            "entity.name.type.bml"
+          ],
+          "compositionInstance": [
+            "entity.name.type.instance.bml"
+          ],
+          "tag": [
+            "entity.name.tag.bml"
+          ],
+          "attribute": [
+            "entity.other.attribute-name.bml"
+          ],
+          "stringDouble": [
+            "string.quoted.double.bml"
+          ],
+          "stringSingle": [
+            "string.quoted.single.bml"
+          ],
+          "blockComment": [
+            "comment.block.bml"
+          ],
+          "interpolation": [
+            "keyword.other.interpolation.bml"
+          ],
+          "embed": [
+            "keyword.control.embed.bml"
+          ],
+          "tagPunctuation": [
+            "punctuation.definition.tag.bml"
+          ],
+          "commentPunctuation": [
+            "punctuation.definition.comment.bml"
+          ],
+          "attributeSeparator": [
+            "punctuation.separator.key-value.bml"
+          ]
         }
       }
     ],
@@ -131,119 +258,211 @@
       },
       "editor.semanticTokenColorCustomizations": {
         "rules": {
-          "root:bml": { "foreground": "#FF79C6", "bold": true },
-          "blockDeclaration:bml": { "foreground": "#C586C0" },
-          "blockFacet:bml": { "foreground": "#6A9955" },
-          "blockContainer:bml": { "foreground": "#3794FF" },
-          "memberContainer:bml": { "foreground": "#4EC9B0", "bold": true },
-          "memberName:bml": { "foreground": "#CE9178" },
-          "memberField:bml": { "foreground": "#BB86FC" },
-          "memberFacet:bml": { "foreground": "#98C379" },
-          "memberSubContainer:bml": { "foreground": "#56B6C2" },
-          "domainType:bml": { "foreground": "#DCDCAA" },
-          "compositionInstance:bml": { "foreground": "#E5C07B" },
-          "tag:bml": { "foreground": "#ABB2BF" },
-          "attribute:bml": { "foreground": "#9CDCFE" },
-          "stringDouble:bml": { "foreground": "#CE9178" },
-          "stringSingle:bml": { "foreground": "#D7BA7D" },
-          "blockComment:bml": { "foreground": "#608B4E" },
-          "interpolation:bml": { "foreground": "#D7BA7D" },
-          "embed:bml": { "foreground": "#D16969" },
-          "tagPunctuation:bml": { "foreground": "#808080" },
-          "commentPunctuation:bml": { "foreground": "#608B4E" },
-          "attributeSeparator:bml": { "foreground": "#D4D4D4" },
-          "*.unnecessary:bml": { "foreground": "#6E7681" }
+          "root:bml": {
+            "foreground": "#FF79C6",
+            "bold": true
+          },
+          "blockDeclaration:bml": {
+            "foreground": "#C586C0"
+          },
+          "blockFacet:bml": {
+            "foreground": "#6A9955"
+          },
+          "blockContainer:bml": {
+            "foreground": "#3794FF"
+          },
+          "memberContainer:bml": {
+            "foreground": "#4EC9B0",
+            "bold": true
+          },
+          "memberName:bml": {
+            "foreground": "#CE9178"
+          },
+          "memberField:bml": {
+            "foreground": "#BB86FC"
+          },
+          "memberFacet:bml": {
+            "foreground": "#98C379"
+          },
+          "memberSubContainer:bml": {
+            "foreground": "#56B6C2"
+          },
+          "domainType:bml": {
+            "foreground": "#DCDCAA"
+          },
+          "compositionInstance:bml": {
+            "foreground": "#E5C07B"
+          },
+          "tag:bml": {
+            "foreground": "#ABB2BF"
+          },
+          "attribute:bml": {
+            "foreground": "#9CDCFE"
+          },
+          "stringDouble:bml": {
+            "foreground": "#CE9178"
+          },
+          "stringSingle:bml": {
+            "foreground": "#D7BA7D"
+          },
+          "blockComment:bml": {
+            "foreground": "#608B4E"
+          },
+          "interpolation:bml": {
+            "foreground": "#D7BA7D"
+          },
+          "embed:bml": {
+            "foreground": "#D16969"
+          },
+          "tagPunctuation:bml": {
+            "foreground": "#808080"
+          },
+          "commentPunctuation:bml": {
+            "foreground": "#608B4E"
+          },
+          "attributeSeparator:bml": {
+            "foreground": "#D4D4D4"
+          },
+          "*.unnecessary:bml": {
+            "foreground": "#6E7681"
+          }
         }
       },
       "editor.tokenColorCustomizations": {
         "textMateRules": [
           {
             "scope": "entity.name.type.framework.root.bml",
-            "settings": { "foreground": "#FF79C6", "fontStyle": "bold" }
+            "settings": {
+              "foreground": "#FF79C6",
+              "fontStyle": "bold"
+            }
           },
           {
             "scope": "keyword.other.block-declaration.bml",
-            "settings": { "foreground": "#C586C0" }
+            "settings": {
+              "foreground": "#C586C0"
+            }
           },
           {
             "scope": "support.type.block-facet.bml",
-            "settings": { "foreground": "#6A9955" }
+            "settings": {
+              "foreground": "#6A9955"
+            }
           },
           {
             "scope": "keyword.other.block-container.bml",
-            "settings": { "foreground": "#3794FF" }
+            "settings": {
+              "foreground": "#3794FF"
+            }
           },
           {
             "scope": "keyword.other.member-container.bml",
-            "settings": { "foreground": "#4EC9B0", "fontStyle": "bold" }
+            "settings": {
+              "foreground": "#4EC9B0",
+              "fontStyle": "bold"
+            }
           },
           {
             "scope": "entity.name.member.bml",
-            "settings": { "foreground": "#CE9178" }
+            "settings": {
+              "foreground": "#CE9178"
+            }
           },
           {
             "scope": "keyword.other.member-field.bml",
-            "settings": { "foreground": "#BB86FC" }
+            "settings": {
+              "foreground": "#BB86FC"
+            }
           },
           {
             "scope": "support.type.member-facet.bml",
-            "settings": { "foreground": "#98C379" }
+            "settings": {
+              "foreground": "#98C379"
+            }
           },
           {
             "scope": "keyword.other.member-subcontainer.bml",
-            "settings": { "foreground": "#56B6C2" }
+            "settings": {
+              "foreground": "#56B6C2"
+            }
           },
           {
             "scope": "entity.name.type.bml",
-            "settings": { "foreground": "#DCDCAA" }
+            "settings": {
+              "foreground": "#DCDCAA"
+            }
           },
           {
             "scope": "entity.name.type.instance.bml",
-            "settings": { "foreground": "#E5C07B" }
+            "settings": {
+              "foreground": "#E5C07B"
+            }
           },
           {
             "scope": "entity.name.tag.bml",
-            "settings": { "foreground": "#ABB2BF" }
+            "settings": {
+              "foreground": "#ABB2BF"
+            }
           },
           {
             "scope": "entity.other.attribute-name.bml",
-            "settings": { "foreground": "#9CDCFE" }
+            "settings": {
+              "foreground": "#9CDCFE"
+            }
           },
           {
             "scope": "string.quoted.double.bml",
-            "settings": { "foreground": "#CE9178" }
+            "settings": {
+              "foreground": "#CE9178"
+            }
           },
           {
             "scope": "string.quoted.single.bml",
-            "settings": { "foreground": "#D7BA7D" }
+            "settings": {
+              "foreground": "#D7BA7D"
+            }
           },
           {
             "scope": "comment.block.bml",
-            "settings": { "foreground": "#608B4E" }
+            "settings": {
+              "foreground": "#608B4E"
+            }
           },
           {
             "scope": "keyword.other.interpolation.bml",
-            "settings": { "foreground": "#D7BA7D" }
+            "settings": {
+              "foreground": "#D7BA7D"
+            }
           },
           {
             "scope": "keyword.control.embed.bml",
-            "settings": { "foreground": "#D16969" }
+            "settings": {
+              "foreground": "#D16969"
+            }
           },
           {
             "scope": "punctuation.definition.tag.bml",
-            "settings": { "foreground": "#808080" }
+            "settings": {
+              "foreground": "#808080"
+            }
           },
           {
             "scope": "punctuation.definition.comment.bml",
-            "settings": { "foreground": "#608B4E" }
+            "settings": {
+              "foreground": "#608B4E"
+            }
           },
           {
             "scope": "punctuation.separator.key-value.bml",
-            "settings": { "foreground": "#D4D4D4" }
+            "settings": {
+              "foreground": "#D4D4D4"
+            }
           },
           {
             "scope": "meta.unused-namespace.bml",
-            "settings": { "foreground": "#6E7681" }
+            "settings": {
+              "foreground": "#6E7681"
+            }
           }
         ]
       }
@@ -421,17 +640,24 @@
     "watch": "tsc -watch -p ./",
     "vscode:prepublish": "npm run compile",
     "package": "npx --yes @vscode/vsce package",
-    "validate": "blockml validate"
+    "validate": "blockml validate",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage",
+    "test:parity": "vitest run test/bml-package-parity.test.ts test/bml-library.test.ts"
   },
   "dependencies": {
     "@blockml/lsp": "^0.9.23",
     "vscode-languageclient": "^9.0.1"
   },
   "devDependencies": {
+    "@blockml/cli": "^0.9.23",
     "@blockml/core": "^1.4.7",
+    "@blockml/parser": "^0.9.23",
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.85.0",
+    "@vitest/coverage-v8": "^3.2.7",
     "typescript": "^5.7.0",
-    "@blockml/cli": "^0.9.23"
+    "vitest": "^3.2.7"
   }
 }
