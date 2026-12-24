@@ -48,6 +48,11 @@
         <vscode:README />
       </composition>
     </readMe>
+    <todos override="true">
+      <composition>
+        <vscode:TODOS />
+      </composition>
+    </todos>
     <dependencies override="true">
       <composition>
         <blockml:Library />

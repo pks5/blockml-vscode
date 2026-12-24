@@ -1,0 +1,44 @@
+<!--BlockML VS Code — open todos of the VS Code extension library
+
+  FQN: org.blockml.bml.vscode.TODOS-->
+<vscode:TODOS xmlns="http://blockml.org/bml"
+  xmlns:bml="org.blockml.bml.annotation.BmlAnnotation"
+  xmlns:core="org.blockml.bml.core"
+  xmlns:vscode="org.blockml.bml.vscode">
+
+  <baseType>
+    core:Todos
+  </baseType>
+  <is>
+    The open todos of the BlockML VS Code extension library
+  </is>
+  <documentation>
+    Concrete Todos block for the BlockML VS Code extension library. Library.bml points here via
+    the optional todos aggregation.
+  </documentation>
+  <references>
+    <see type="core:Todos" relation="Extends">
+      Base type for library todo lists.
+    </see>
+  </references>
+  <aggregations>
+    <todos override="true">
+      <composition>
+        <core:Todos.Todo bml:id="separateVscodeApiPackage">
+          <summary><![CDATA[Publish the add-on API types as a separate npm package (for example @blockml/vscode-api)]]></summary>
+          <description><![CDATA[Add-on extensions such as machineblocks-vscode use the API that activate() of blockml.blockml returns and the webview renderer API (blockml.preview.registerRenderer, PreviewRenderContext). Today these types exist only in src/api.ts of this repository. They are not published, so every add-on has to copy them as a type-only file. Copies drift as soon as the API grows (for example refreshPreviews, actions, excludeTypes, saveFile).
+
+Target: a small, types-only npm package (working name @blockml/vscode-api) without runtime code.
+- Content: API_VERSION, BlockInfo, BlockModel, BlockDiagnostic, PreviewRendererManifest, PreviewActionManifest, PreviewHandle, PreviewHostProvider, BlockmlExtensionApi, SaveFileOptions, PreviewData, PreviewRenderContext, PreviewRenderer, plus a global declaration for window.blockml.preview in the webview.
+- BOM types come from @blockml/bom as a peer dependency instead of being duplicated.
+- Package version follows apiVersion: additive changes are minor releases, breaking changes raise apiVersion and the major version.
+- This extension imports its own types from the package, so the extension and add-ons cannot diverge.
+- Model the package in BML first (which Blocks of this library describe the API), then generate or update the TypeScript.
+- Afterwards machineblocks-vscode replaces its copied type file with the package.
+
+Related: the BML library org.blockml.bml.vscode itself is not published as an npm library either. Add-ons therefore cannot model their renderers against contrib:PreviewRenderer and contrib:PreviewAction. Decide whether the same package, or a separate one, also ships the BML library (package.json blockml.library) so add-ons can depend on it.]]></description>
+        </core:Todos.Todo>
+      </composition>
+    </todos>
+  </aggregations>
+</vscode:TODOS>
