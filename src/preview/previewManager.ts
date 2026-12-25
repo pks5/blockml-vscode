@@ -94,7 +94,7 @@ export class PreviewManager implements BlockPreviewHost, Disposable {
       commands.registerCommand("blockml.preview.showSource", () => this.showSource()),
       commands.registerCommand("blockml.preview.refresh", () => this.activePreview?.refresh()),
       commands.registerCommand("blockml.preview.selectRenderer", () => this.selectRenderer()),
-      commands.registerCommand("blockml.preview.runAction", (actionId?: string) =>
+      commands.registerCommand("blockml.preview.runAction", (actionId?: unknown) =>
         this.runAction(actionId),
       ),
       window.registerWebviewPanelSerializer(PREVIEW_VIEW_TYPE, {
@@ -113,6 +113,7 @@ export class PreviewManager implements BlockPreviewHost, Disposable {
       }),
     );
     this.scheduleContextUpdate(0);
+    void client.isAvailable().then(() => this.scheduleContextUpdate(0));
   }
 
   get extensionUri(): Uri {
@@ -267,22 +268,17 @@ export class PreviewManager implements BlockPreviewHost, Disposable {
     void commands.executeCommand("setContext", ACTIONS_CONTEXT_KEY, hasActions);
   }
 
-  private async runAction(actionId: string | undefined): Promise<void> {
+  private async runAction(actionId: unknown): Promise<void> {
     const preview = this.activePreview;
     const actions = this.actionsOf(preview);
     if (!preview || actions.length === 0) {
       void window.showInformationMessage("The active preview has no actions.");
       return;
     }
-    let action = actionId
-      ? actions.find((candidate) => candidate.id === actionId)
-      : actions.length === 1
-        ? actions[0]
-        : undefined;
-    if (actionId && !action) {
-      void window.showWarningMessage(`The active preview has no action ${actionId}.`);
-      return;
-    }
+    // Menu invocations pass the panel identifier as the first argument.
+    let action =
+      actions.find((candidate) => candidate.id === actionId) ??
+      (actions.length === 1 ? actions[0] : undefined);
     if (!action) {
       const picked = await window.showQuickPick(
         actions.map((candidate) => ({

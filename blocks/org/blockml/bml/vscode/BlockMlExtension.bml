@@ -850,7 +850,15 @@
           <enabled>true</enabled>
           <menuId>editor/title/context</menuId>
           <commandId>blockml.preview.open</commandId>
-          <when>resourceLangId == 'bml'</when>
+          <when>resourceLangId == 'bml' || resourceExtname == .bml</when>
+          <group>1_open</group>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="openPreviewToSideEditorTitleContext">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>editor/title/context</menuId>
+          <commandId>blockml.preview.openToSide</commandId>
+          <when>resourceLangId == 'bml' || resourceExtname == .bml</when>
           <group>1_open</group>
         </contrib:MenuContribution>
         <contrib:MenuContribution bml:id="openPreviewExplorerContext">
@@ -858,7 +866,15 @@
           <enabled>true</enabled>
           <menuId>explorer/context</menuId>
           <commandId>blockml.preview.open</commandId>
-          <when>resourceLangId == 'bml'</when>
+          <when>resourceLangId == 'bml' || resourceExtname == .bml</when>
+          <group>navigation</group>
+        </contrib:MenuContribution>
+        <contrib:MenuContribution bml:id="openPreviewToSideExplorerContext">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <menuId>explorer/context</menuId>
+          <commandId>blockml.preview.openToSide</commandId>
+          <when>resourceLangId == 'bml' || resourceExtname == .bml</when>
           <group>navigation</group>
         </contrib:MenuContribution>
         <contrib:MenuContribution bml:id="openPreviewPalette">

@@ -353,6 +353,23 @@ describe("PreviewManager", () => {
       );
     });
 
+    it("updates once the language server is ready for an editor open at startup", async () => {
+      vi.useFakeTimers();
+      let ready!: (available: boolean) => void;
+      client.isAvailable.mockImplementation(
+        () => new Promise<boolean>((resolve) => (ready = resolve)),
+      );
+      client.blockInfo.mockResolvedValueOnce(undefined);
+      mock.setActiveEditor(createTextDocument(uri));
+      createManager();
+      await vi.advanceTimersByTimeAsync(0);
+      expect(setContextCalls()).toEqual([false]);
+
+      ready(true);
+      await vi.advanceTimersByTimeAsync(0);
+      expect(setContextCalls()).toEqual([false, true]);
+    });
+
     it("updates after edits to the active document, debounced", async () => {
       vi.useFakeTimers();
       createManager();
@@ -519,7 +536,7 @@ describe("PreviewManager", () => {
       expect(provider.onDidRunAction).toHaveBeenCalledWith("download3mf", expect.anything());
     });
 
-    it("runs an action by id and reports unknown ids", async () => {
+    it("runs an action by id and offers the picker for other arguments", async () => {
       withActions([stl, threeMf]);
       const manager = createManager();
       const provider = { onDidRunAction: vi.fn() };
@@ -528,11 +545,29 @@ describe("PreviewManager", () => {
 
       await run("blockml.preview.runAction", "download3mf");
       expect(provider.onDidRunAction).toHaveBeenCalledWith("download3mf", expect.anything());
+      expect(window.showQuickPick).not.toHaveBeenCalled();
 
       await run("blockml.preview.runAction", "missing");
-      expect(window.showWarningMessage).toHaveBeenCalledWith(
-        "The active preview has no action missing.",
+      await run("blockml.preview.runAction", { webview: "blockml.preview" });
+      expect(window.showQuickPick).toHaveBeenCalledTimes(2);
+      expect(window.showWarningMessage).not.toHaveBeenCalled();
+      expect(provider.onDidRunAction).toHaveBeenCalledTimes(1);
+    });
+
+    it("ignores the panel identifier passed by the editor title button", async () => {
+      withActions([stl]);
+      const manager = createManager();
+      const provider = { onDidRunAction: vi.fn() };
+      manager.api().registerPreviewProvider("machineblocks.preview", provider);
+      await run("blockml.preview.open", uri);
+
+      await run(
+        "blockml.preview.runAction",
+        "webview-panel:webview-panel/webview-blockml.preview-0b31d82d",
       );
+
+      expect(window.showWarningMessage).not.toHaveBeenCalled();
+      expect(provider.onDidRunAction).toHaveBeenCalledWith("downloadStl", expect.anything());
     });
 
     it("reports when there is no action to run", async () => {

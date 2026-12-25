@@ -22,6 +22,9 @@
     (blockml/blockInfo for renderer selection, blockml/blockModel for the rendered payload) and
     refreshes on edits and on blockml/modelChanged. It sets a context key while a renderer applies
     to the active editor so menus and editor title buttons appear only for supported files.
+    The key is recomputed when the active editor changes, on blockml/modelChanged, when the set
+    of renderers changes, and once the language server is ready, so a BML editor that was
+    already open at startup gets its menus without switching editors.
 
     Renderers come from the extensionPointKey entries of every installed extension, including
     the built-in renderers aggregated here. Add-ons do not start a language server and do not

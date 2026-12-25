@@ -94,7 +94,10 @@
 
     Renderer actions appear behind one generic Preview Actions button in the preview's editor
     title and in the command palette. With one action the button runs it directly; with several
-    it shows a picker with the action titles. Running an action calls
+    it shows a picker with the action titles. The command takes an optional action id. VS Code
+    passes the panel identifier as the first argument when the editor title button is clicked,
+    so an argument that is not the id of an action of the active preview's renderer is ignored
+    and the command behaves as if it was run without arguments. Running an action calls
     provider.onDidRunAction(actionId, preview) on the host and every webview onAction handler.
 
     # Host API

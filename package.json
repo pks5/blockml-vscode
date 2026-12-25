@@ -1,6 +1,6 @@
 {
   "name": "blockml",
-  "version": "1.0.0",
+  "version": "1.0.2",
   "description": "Language support for BlockML (BML) — syntax highlighting, diagnostics via language server, and file icons.",
   "displayName": "BlockML",
   "publisher": "blockml",
@@ -583,14 +583,24 @@
       "editor/title/context": [
         {
           "command": "blockml.preview.open",
-          "when": "resourceLangId == 'bml'",
+          "when": "resourceLangId == 'bml' || resourceExtname == .bml",
+          "group": "1_open"
+        },
+        {
+          "command": "blockml.preview.openToSide",
+          "when": "resourceLangId == 'bml' || resourceExtname == .bml",
           "group": "1_open"
         }
       ],
       "explorer/context": [
         {
           "command": "blockml.preview.open",
-          "when": "resourceLangId == 'bml'",
+          "when": "resourceLangId == 'bml' || resourceExtname == .bml",
+          "group": "navigation"
+        },
+        {
+          "command": "blockml.preview.openToSide",
+          "when": "resourceLangId == 'bml' || resourceExtname == .bml",
           "group": "navigation"
         }
       ],
