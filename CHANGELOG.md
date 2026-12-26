@@ -16,6 +16,7 @@ Preview for BML files and an extension point for preview add-ons.
 - The editor title button is re-evaluated once the language server is ready, so a BML editor open at startup shows it without switching editors
 - Renderer `actions` in `blockmlPreviews` behind a generic *Preview Actions* button; delivered to `context.onAction` in the webview and `onDidRunAction` on the host provider. The button ignores the panel identifier VS Code passes as argument
 - `context.saveFile` in the webview: save dialog next to the BML file for generated content such as STL or 3MF
+- Host providers can add `localResourceRoots()` the preview page may load, for example an engine the add-on installs into its global storage; a changed list rebuilds the page. `prepare(model, token, preview)` receives the `PreviewHandle`, and `preview.asWebviewUri(uri)` returns the URL of such a file for the page
 - Live refresh on edits (setting `blockml.preview.updateDelay`) and on `blockml/modelChanged`; previews are restored after a reload
 - Requires `@blockml/lsp` 0.9.23 (`blockml/blockInfo`, `blockml/blockModel`)
 

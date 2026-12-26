@@ -96,6 +96,19 @@ describe("BlockPreview", () => {
       ]);
     });
 
+    it("also allows the resource roots of the provider", () => {
+      provider = { localResourceRoots: () => [Uri.file("/storage/machineblocks.machineblocks")] };
+      const { panel, preview } = open(machine);
+      expect(panel.webview.options.localResourceRoots?.map((uri) => uri.fsPath)).toEqual([
+        "/extensions/blockml.blockml/media/preview",
+        "/extensions/machineblocks.machineblocks",
+        "/storage/machineblocks.machineblocks",
+      ]);
+      expect(preview.asWebviewUri(Uri.file("/storage/machineblocks.machineblocks/engine.wasm")).toString()).toBe(
+        "vscode-webview://test/storage/machineblocks.machineblocks/engine.wasm",
+      );
+    });
+
     it("omits the stylesheet link when the renderer has no style", () => {
       extensions.all[1]!.packageJSON = { contributes: { blockmlPreviews: [machineManifest()] } };
       const { panel } = open(new RendererRegistry().get("machineblocks.preview"));
@@ -159,7 +172,47 @@ describe("BlockPreview", () => {
       await preview.refresh();
 
       expect(machine.extension.activate).toHaveBeenCalled();
-      expect(provider.prepare).toHaveBeenCalledWith(blockModel(), expect.anything());
+      expect(provider.prepare).toHaveBeenCalledWith(blockModel(), expect.anything(), preview);
+      expect(lastMessage(panel).data.prepared).toEqual({ mesh: 42 });
+    });
+
+    it("rebuilds the page instead of preparing when the provider's resource roots changed", async () => {
+      const { panel, preview } = open(machine);
+      const before = panel.webview.html;
+      provider = {
+        prepare: vi.fn(async () => ({ mesh: 42 })),
+        localResourceRoots: () => [Uri.file("/storage/machineblocks.machineblocks/engines")],
+      };
+
+      await preview.refresh();
+
+      expect(provider.prepare).not.toHaveBeenCalled();
+      expect(panel.webview.postMessage).not.toHaveBeenCalled();
+      expect(panel.webview.html).not.toBe(before);
+      expect(panel.webview.options.localResourceRoots?.map((uri) => uri.fsPath)).toEqual([
+        "/extensions/blockml.blockml/media/preview",
+        "/extensions/machineblocks.machineblocks",
+        "/storage/machineblocks.machineblocks/engines",
+      ]);
+
+      const rebuilt = panel.webview.html;
+      await preview.refresh();
+      expect(provider.prepare).toHaveBeenCalledTimes(1);
+      expect(panel.webview.html).toBe(rebuilt);
+      expect(lastMessage(panel).data.prepared).toEqual({ mesh: 42 });
+    });
+
+    it("ignores failing resource roots", async () => {
+      vi.spyOn(console, "error").mockImplementation(() => {});
+      provider = {
+        prepare: vi.fn(async () => ({ mesh: 42 })),
+        localResourceRoots: () => {
+          throw new Error("no storage");
+        },
+      };
+      const { panel, preview } = open(machine);
+      await preview.refresh();
+      expect(panel.webview.options.localResourceRoots).toHaveLength(2);
       expect(lastMessage(panel).data.prepared).toEqual({ mesh: 42 });
     });
 

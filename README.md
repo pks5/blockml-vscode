@@ -50,7 +50,7 @@ One add-on can declare several renderers, one per family of Block types. Each ha
 
 Declared `actions` appear behind the *Preview Actions* button in the preview's title bar. With one action the button runs it directly; with several it shows a picker. The webview renderer receives actions through `context.onAction(handler)` and can write generated files with `context.saveFile({ suggestedName, data, filters })`, which shows a save dialog next to the BML file.
 
-For work that needs the extension host, `activate()` returns an API with `registerPreviewProvider` (`prepare`, `onDidReceiveMessage`, `onDidRunAction`) and `refreshPreviews(uri?)`, for example to reload a preview after the add-on has compiled the file. See `src/api.ts` for the types.
+For work that needs the extension host, `activate()` returns an API with `registerPreviewProvider` (`prepare`, `onDidReceiveMessage`, `onDidRunAction`, `localResourceRoots`) and `refreshPreviews(uri?)`, for example to reload a preview after the add-on has compiled the file. `localResourceRoots()` lets the page load files outside the add-on root, such as an engine installed into the add-on's global storage; `preview.asWebviewUri(uri)` turns such a file into a URL for the page. See `src/api.ts` for the types.
 
 Autocomplete is not implemented yet.
 

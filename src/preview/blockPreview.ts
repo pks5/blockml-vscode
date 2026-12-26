@@ -43,6 +43,10 @@ function escapeAttribute(value: string): string {
     .replace(/>/g, "&gt;");
 }
 
+function resourceRootsKey(roots: readonly Uri[]): string {
+  return roots.map((root) => root.toString()).join("\n");
+}
+
 /** One preview webview bound to one BML file and one renderer. */
 export class BlockPreview implements PreviewHandle, Disposable {
   private readonly disposed = new EventEmitter<void>();
@@ -51,6 +55,7 @@ export class BlockPreview implements PreviewHandle, Disposable {
   private refreshSource: CancellationTokenSource | undefined;
   private refreshSequence = 0;
   private isDisposed = false;
+  private resourceRootsKey = "";
 
   constructor(
     readonly panel: WebviewPanel,
@@ -83,6 +88,10 @@ export class BlockPreview implements PreviewHandle, Disposable {
     return this.panel.webview.postMessage({ type: "rendererMessage", message });
   }
 
+  asWebviewUri(uri: Uri): Uri {
+    return this.panel.webview.asWebviewUri(uri);
+  }
+
   async refresh(): Promise<void> {
     this.refreshSource?.cancel();
     const source = new CancellationTokenSource();
@@ -106,9 +115,17 @@ export class BlockPreview implements PreviewHandle, Disposable {
 
     let prepared: unknown;
     const provider = await this.resolveProvider();
+    if (this.isDisposed || source.token.isCancellationRequested) {
+      return;
+    }
+    if (resourceRootsKey(this.resourceRoots()) !== this.resourceRootsKey) {
+      // The rebuilt page sends ready and refreshes again.
+      this.render();
+      return;
+    }
     if (provider?.prepare && model.document) {
       try {
-        prepared = await provider.prepare(model, source.token);
+        prepared = await provider.prepare(model, source.token, this);
       } catch (error) {
         void this.panel.webview.postMessage({
           type: "unavailable",
@@ -175,15 +192,29 @@ export class BlockPreview implements PreviewHandle, Disposable {
     }
   }
 
+  private mediaRoot(): Uri {
+    return Uri.joinPath(this.host.extensionUri, "media", "preview");
+  }
+
+  /** BlockML preview media, the renderer extension, and the roots its provider adds. */
+  private resourceRoots(): Uri[] {
+    let added: readonly Uri[] = [];
+    try {
+      added = this.host.providerFor(this.renderer.id)?.localResourceRoots?.() ?? [];
+    } catch (error) {
+      console.error(`BlockML: localResourceRoots of ${this.renderer.id} failed`, error);
+    }
+    return [this.mediaRoot(), this.renderer.extension.extensionUri, ...added];
+  }
+
   private render(): void {
     const { panel, renderer } = this;
-    const mediaRoot = Uri.joinPath(this.host.extensionUri, "media", "preview");
+    const mediaRoot = this.mediaRoot();
+    const localResourceRoots = this.resourceRoots();
+    this.resourceRootsKey = resourceRootsKey(localResourceRoots);
     panel.title = `${renderer.displayName}: ${path.basename(this.uri.fsPath)}`;
     panel.iconPath = Uri.joinPath(this.host.extensionUri, "icons", "blockml.svg");
-    panel.webview.options = {
-      enableScripts: true,
-      localResourceRoots: [mediaRoot, renderer.extension.extensionUri],
-    };
+    panel.webview.options = { enableScripts: true, localResourceRoots };
 
     const webview = panel.webview;
     const nonce = randomBytes(16).toString("base64");

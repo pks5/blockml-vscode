@@ -79,9 +79,20 @@
 
     # Webview resources and security
 
-    The page may load files from the BlockML preview media folder and from the root of the
-    extension that declares the renderer. A renderer finds its own assets relative to the URL of
-    its script (document.currentScript.src), for example a WebAssembly runtime it ships.
+    The page may load files from the BlockML preview media folder, from the root of the
+    extension that declares the renderer, and from the localResourceRoots of its host provider.
+    A renderer finds its own assets relative to the URL of its script
+    (document.currentScript.src), for example a WebAssembly runtime it ships.
+
+    Files outside the add-on root, for example an engine the add-on installs at run time into
+    its global storage, need a host provider: provider.localResourceRoots() returns the
+    directories, and preview.asWebviewUri(uri) turns a file in one of them into a URL the page
+    can load. The provider passes such URLs to the webview in the prepared payload or in a
+    message. localResourceRoots() is read when the page is built and again on every refresh,
+    after the add-on is activated. When the list differs from the one the page was built with,
+    the host rebuilds the page instead of calling prepare; the rebuilt page then refreshes with
+    the new roots. Renderer state stored with setState survives the rebuild. A root may name a
+    directory that does not exist yet.
 
     The Content Security Policy allows: scripts with the page nonce, from the webview resource
     origin, and from blob: URLs; WebAssembly compilation ('wasm-unsafe-eval'); workers from the
@@ -120,10 +131,16 @@
     the getBlockModel key, and the merged values belong to that document.
     The model passed to prepare does not include type descriptions or resolved presets.
     A provider is only needed for work that cannot run in the webview,
-    for example reading generated files or running native tools. provider.prepare(model, token)
-    returns the prepared payload; provider.onDidReceiveMessage(message, preview) handles
+    for example reading generated files or running native tools. provider.prepare(model, token,
+    preview) returns the prepared payload; provider.onDidReceiveMessage(message, preview) handles
     messages from the webview; provider.onDidRunAction(actionId, preview) handles declared
-    actions. The host activates the add-on before it calls prepare or runs an action.
+    actions; provider.localResourceRoots() lists additional directories the page may load. The
+    host activates the add-on before it calls prepare or runs an action.
+
+    preview is the PreviewHandle of the page: uri, rendererId, postMessage(message),
+    refresh(), and asWebviewUri(uri). Hosts before 1.0.5 pass no handle to prepare, have no
+    asWebviewUri, and ignore localResourceRoots; an add-on detects support by checking for
+    asWebviewUri on the handle.
 
     The host refreshes previews on edits of the previewed file and on blockml/modelChanged.
     When an add-on changes inputs of prepare itself, for example after writing a compiled file,
