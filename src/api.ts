@@ -47,12 +47,41 @@ export interface BlockModel {
   typeDescriptions?: Record<string, TypeDescription>;
   unresolvedTypes?: string[];
   typeDescriptionsTruncated?: boolean;
+  /** Merged preset values per aggregation; only with includeResolvedPresets. */
+  resolvedPresets?: Record<string, ResolvedPreset[]>;
   diagnostics: BlockDiagnostic[];
 }
 
 export interface BlockModelOptions {
   /** Also return typeDescriptions (blockModel capability 2). */
   includeTypeDescriptions?: boolean;
+  /** Also return resolvedPresets (blockModel capability 3). */
+  includeResolvedPresets?: boolean;
+}
+
+/** One unresolved preset property, for example an expression. */
+export interface UnresolvedPresetProperty {
+  property: string;
+  reason: string;
+}
+
+/** Merged property values of one preset instance, in authored JSON form. */
+export interface ResolvedPreset {
+  id: string;
+  name?: string;
+  values: Record<string, unknown>;
+  unresolved?: UnresolvedPresetProperty[];
+}
+
+/** Result of the blockml/findTypes language server request. */
+export interface FindTypesHit {
+  fqn: string;
+  uri: string;
+}
+
+export interface FindTypesParams {
+  baseType: string;
+  typeArgument?: string;
 }
 
 /** Renderer-specific action, offered through the generic Preview Actions button. */
@@ -100,6 +129,8 @@ export interface BlockmlExtensionApi {
   readonly apiVersion: number;
   getBlockInfo(uri: Uri): Promise<BlockInfo | undefined>;
   getBlockModel(uri: Uri, options?: BlockModelOptions): Promise<BlockModel | undefined>;
+  /** Concrete types whose baseType chain contains baseType (findTypes capability 1). */
+  findTypes(params: FindTypesParams): Promise<FindTypesHit[] | undefined>;
   registerPreviewProvider(rendererId: string, provider: PreviewHostProvider): Disposable;
   /** Refreshes the previews of one BML file, or all previews without an argument. */
   refreshPreviews(uri?: Uri): Promise<void>;

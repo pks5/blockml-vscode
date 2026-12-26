@@ -11,9 +11,15 @@ function fakeLanguageClient(
   const client = {
     initializeResult: { capabilities: { experimental } },
     code2ProtocolConverter: { asUri: (uri: Uri) => uri.toString() },
-    sendRequest: vi.fn(async (method: string) =>
-      method === "blockml/blockInfo" ? blockInfo() : blockModel(),
-    ),
+    sendRequest: vi.fn(async (method: string) => {
+      if (method === "blockml/blockInfo") {
+        return blockInfo();
+      }
+      if (method === "blockml/findTypes") {
+        return [{ fqn: "org.example.GearPresets", uri: "file:///workspace/blocks/GearPresets.bml" }];
+      }
+      return blockModel();
+    }),
     onNotification: vi.fn((method: string, handler: () => void) => {
       notifications.set(method, handler);
     }),
@@ -62,6 +68,48 @@ describe("BlockModelClient", () => {
       textDocument: { uri: BLOCK_URI },
       includeEffectiveMembers: true,
     });
+  });
+
+  it("asks for resolved presets only when requested", async () => {
+    const client = fakeLanguageClient({ blockml: { blockInfo: 1, blockModel: 3, findTypes: 1 } });
+    const modelClient = modelClientFor(client);
+
+    await modelClient.blockModel(uri, { includeResolvedPresets: true });
+    await modelClient.blockModel(uri, { includeResolvedPresets: false });
+
+    expect(client.sendRequest).toHaveBeenNthCalledWith(1, "blockml/blockModel", {
+      textDocument: { uri: BLOCK_URI },
+      includeEffectiveMembers: true,
+      includeResolvedPresets: true,
+    });
+    expect(client.sendRequest).toHaveBeenNthCalledWith(2, "blockml/blockModel", {
+      textDocument: { uri: BLOCK_URI },
+      includeEffectiveMembers: true,
+    });
+  });
+
+  it("sends blockml/findTypes when the server advertises findTypes", async () => {
+    const client = fakeLanguageClient({ blockml: { blockInfo: 1, blockModel: 3, findTypes: 1 } });
+    const modelClient = modelClientFor(client);
+
+    expect(
+      await modelClient.findTypes({
+        baseType: "com.machineblocks.bml.core.BlockPresets",
+        typeArgument: "org.example.Gear",
+      }),
+    ).toEqual([{ fqn: "org.example.GearPresets", uri: "file:///workspace/blocks/GearPresets.bml" }]);
+    expect(client.sendRequest).toHaveBeenCalledWith("blockml/findTypes", {
+      baseType: "com.machineblocks.bml.core.BlockPresets",
+      typeArgument: "org.example.Gear",
+    });
+  });
+
+  it("returns undefined from findTypes when the server has no findTypes capability", async () => {
+    const client = fakeLanguageClient({ blockml: { blockInfo: 1, blockModel: 2 } });
+    const modelClient = modelClientFor(client);
+
+    expect(await modelClient.findTypes({ baseType: "org.blockml.bml.core.Block" })).toBeUndefined();
+    expect(client.sendRequest).not.toHaveBeenCalled();
   });
 
   it("fires onDidChangeModel on blockml/modelChanged", async () => {

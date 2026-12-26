@@ -103,12 +103,23 @@
     # Host API
 
     activate() of the BlockML extension returns an object with apiVersion, getBlockInfo(uri),
-    getBlockModel(uri, options), registerPreviewProvider(rendererId, provider), and
+    getBlockModel(uri, options), findTypes(params), registerPreviewProvider(rendererId, provider), and
     refreshPreviews(uri). getBlockModel takes an optional { includeTypeDescriptions } and then
     also returns typeDescriptions, unresolvedTypes, and typeDescriptionsTruncated of
     blockml/blockModel: the definitions of every type the effective properties use, for
-    example to build property editors. Servers before blockModel capability 2 omit them. The
-    model passed to prepare does not include them. A provider is only needed for work that cannot run in the webview,
+    example to build property editors. Servers before blockModel capability 2 omit them.
+    getBlockModel also takes { includeResolvedPresets } and then returns resolvedPresets:
+    merged property values per aggregation from resolvePresets, for example to apply a
+    catalog preset in BML form. Servers before blockModel capability 3 omit them.
+    findTypes({ baseType, typeArgument? }) returns [{ fqn, uri }] of concrete types in the
+    workspace corpus whose baseType chain contains baseType. For preset catalogs of Block T
+    use baseType com.machineblocks.bml.core.BlockPresets and typeArgument the FQN of T.
+    Each uri is loadable with getBlockModel, including files under node_modules. Servers
+    before findTypes capability 1 make findTypes resolve to undefined. Resolved presets
+    travel on blockModel rather than a second catalog request: the catalog URI is already
+    the getBlockModel key, and the merged values belong to that document.
+    The model passed to prepare does not include type descriptions or resolved presets.
+    A provider is only needed for work that cannot run in the webview,
     for example reading generated files or running native tools. provider.prepare(model, token)
     returns the prepared payload; provider.onDidReceiveMessage(message, preview) handles
     messages from the webview; provider.onDidRunAction(actionId, preview) handles declared

@@ -64,6 +64,7 @@ export function fakeModelClient(
     isAvailable: vi.fn(async () => options.available ?? true),
     blockInfo: vi.fn(async () => ("info" in options ? options.info : blockInfo())),
     blockModel: vi.fn(async () => ("model" in options ? options.model : blockModel())),
+    findTypes: vi.fn(async () => []),
     onDidChangeModel: (listener: () => void) => {
       listeners.add(listener);
       return { dispose: () => listeners.delete(listener) };

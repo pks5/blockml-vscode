@@ -125,6 +125,7 @@ export class PreviewManager implements BlockPreviewHost, Disposable {
       apiVersion: API_VERSION,
       getBlockInfo: (uri) => this.client.blockInfo(uri),
       getBlockModel: (uri, options) => this.client.blockModel(uri, options),
+      findTypes: (params) => this.client.findTypes(params),
       registerPreviewProvider: (rendererId, provider) => {
         this.providers.set(rendererId, provider);
         this.previews.forEach((preview) => {

@@ -1,13 +1,20 @@
 import { EventEmitter, type Disposable, type Uri } from "vscode";
 import type { LanguageClient } from "vscode-languageclient/node";
-import type { BlockInfo, BlockModel, BlockModelOptions } from "../api";
+import type {
+  BlockInfo,
+  BlockModel,
+  BlockModelOptions,
+  FindTypesHit,
+  FindTypesParams,
+} from "../api";
 
 const BLOCK_INFO_REQUEST = "blockml/blockInfo";
 const BLOCK_MODEL_REQUEST = "blockml/blockModel";
+const FIND_TYPES_REQUEST = "blockml/findTypes";
 const MODEL_CHANGED_NOTIFICATION = "blockml/modelChanged";
 
 type ExperimentalCapabilities = {
-  blockml?: { blockInfo?: number; blockModel?: number };
+  blockml?: { blockInfo?: number; blockModel?: number; findTypes?: number };
 };
 
 function supportsBlockModel(client: LanguageClient): boolean {
@@ -15,6 +22,13 @@ function supportsBlockModel(client: LanguageClient): boolean {
     | ExperimentalCapabilities
     | undefined;
   return Boolean(experimental?.blockml?.blockInfo && experimental.blockml.blockModel);
+}
+
+function supportsFindTypes(client: LanguageClient): boolean {
+  const experimental = client.initializeResult?.capabilities.experimental as
+    | ExperimentalCapabilities
+    | undefined;
+  return Boolean(experimental?.blockml?.findTypes);
 }
 
 /** Model access through the shared BlockML language server. */
@@ -48,7 +62,21 @@ export class BlockModelClient implements Disposable {
     return this.request<BlockModel>(BLOCK_MODEL_REQUEST, uri, {
       includeEffectiveMembers: true,
       ...(options.includeTypeDescriptions ? { includeTypeDescriptions: true } : {}),
+      ...(options.includeResolvedPresets ? { includeResolvedPresets: true } : {}),
     });
+  }
+
+  async findTypes(params: FindTypesParams): Promise<FindTypesHit[] | undefined> {
+    const client = await this.client;
+    if (!client || !supportsFindTypes(client)) {
+      return undefined;
+    }
+    try {
+      return await client.sendRequest<FindTypesHit[]>(FIND_TYPES_REQUEST, params);
+    } catch (error) {
+      client.error(`${FIND_TYPES_REQUEST} failed`, error, false);
+      return undefined;
+    }
   }
 
   private async request<T>(
