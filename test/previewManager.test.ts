@@ -440,6 +440,8 @@ describe("PreviewManager", () => {
       expect(api.apiVersion).toBe(1);
       expect(await api.getBlockInfo(uri)).toEqual(blockInfo());
       expect(await api.getBlockModel(uri)).toEqual(blockModel());
+      await api.getBlockModel(uri, { includeTypeDescriptions: true });
+      expect(client.blockModel).toHaveBeenLastCalledWith(uri, { includeTypeDescriptions: true });
     });
 
     it("registers host providers and refreshes their previews", async () => {

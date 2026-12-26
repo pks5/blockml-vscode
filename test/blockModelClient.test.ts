@@ -46,6 +46,24 @@ describe("BlockModelClient", () => {
     });
   });
 
+  it("asks for type descriptions only when requested", async () => {
+    const client = fakeLanguageClient({ blockml: { blockInfo: 1, blockModel: 2 } });
+    const modelClient = modelClientFor(client);
+
+    await modelClient.blockModel(uri, { includeTypeDescriptions: true });
+    await modelClient.blockModel(uri, { includeTypeDescriptions: false });
+
+    expect(client.sendRequest).toHaveBeenNthCalledWith(1, "blockml/blockModel", {
+      textDocument: { uri: BLOCK_URI },
+      includeEffectiveMembers: true,
+      includeTypeDescriptions: true,
+    });
+    expect(client.sendRequest).toHaveBeenNthCalledWith(2, "blockml/blockModel", {
+      textDocument: { uri: BLOCK_URI },
+      includeEffectiveMembers: true,
+    });
+  });
+
   it("fires onDidChangeModel on blockml/modelChanged", async () => {
     const client = fakeLanguageClient();
     const modelClient = modelClientFor(client);

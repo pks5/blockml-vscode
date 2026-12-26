@@ -10,6 +10,7 @@ Preview for BML files and an extension point for preview add-ons.
 - Preview CSP allows `blob:` scripts so renderers can run WebAssembly engines in blob workers (OpenSCAD WebAssembly)
 - Several renderers per add-on (one per family of Block types, optionally one shared script); `excludeTypes` keeps a renderer away from subtypes such as preset catalogs
 - `activate()` returns an API (`getBlockInfo`, `getBlockModel`, `registerPreviewProvider`, `refreshPreviews`) so add-ons share the BlockML language server and can reload previews, for example after compiling
+- `getBlockModel(uri, { includeTypeDescriptions: true })` also returns the definitions of the types the effective properties use (`typeDescriptions`, `unresolvedTypes`, `typeDescriptionsTruncated`), for example for property editors; requires `@blockml/lsp` 0.9.25
 - *Open Preview to the Side* also in the explorer and editor tab context menus; both entries also match `.bml` files by extension
 - The editor title button is re-evaluated once the language server is ready, so a BML editor open at startup shows it without switching editors
 - Renderer `actions` in `blockmlPreviews` behind a generic *Preview Actions* button; delivered to `context.onAction` in the webview and `onDidRunAction` on the host provider. The button ignores the panel identifier VS Code passes as argument

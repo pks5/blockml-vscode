@@ -4,6 +4,7 @@ import type {
   MemberDefinition,
   SourceLocation,
 } from "@blockml/bom" with { "resolution-mode": "import" };
+import type { TypeDescription } from "@blockml/framework" with { "resolution-mode": "import" };
 
 export const API_VERSION = 1;
 
@@ -42,7 +43,16 @@ export interface BlockModel {
   info: BlockInfo;
   document?: BomDocument;
   effectiveMembers?: MemberDefinition[];
+  /** Definitions of the types the effective properties use; only with includeTypeDescriptions. */
+  typeDescriptions?: Record<string, TypeDescription>;
+  unresolvedTypes?: string[];
+  typeDescriptionsTruncated?: boolean;
   diagnostics: BlockDiagnostic[];
+}
+
+export interface BlockModelOptions {
+  /** Also return typeDescriptions (blockModel capability 2). */
+  includeTypeDescriptions?: boolean;
 }
 
 /** Renderer-specific action, offered through the generic Preview Actions button. */
@@ -89,7 +99,7 @@ export interface PreviewHostProvider {
 export interface BlockmlExtensionApi {
   readonly apiVersion: number;
   getBlockInfo(uri: Uri): Promise<BlockInfo | undefined>;
-  getBlockModel(uri: Uri): Promise<BlockModel | undefined>;
+  getBlockModel(uri: Uri, options?: BlockModelOptions): Promise<BlockModel | undefined>;
   registerPreviewProvider(rendererId: string, provider: PreviewHostProvider): Disposable;
   /** Refreshes the previews of one BML file, or all previews without an argument. */
   refreshPreviews(uri?: Uri): Promise<void>;

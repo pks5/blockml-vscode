@@ -103,8 +103,12 @@
     # Host API
 
     activate() of the BlockML extension returns an object with apiVersion, getBlockInfo(uri),
-    getBlockModel(uri), registerPreviewProvider(rendererId, provider), and
-    refreshPreviews(uri). A provider is only needed for work that cannot run in the webview,
+    getBlockModel(uri, options), registerPreviewProvider(rendererId, provider), and
+    refreshPreviews(uri). getBlockModel takes an optional { includeTypeDescriptions } and then
+    also returns typeDescriptions, unresolvedTypes, and typeDescriptionsTruncated of
+    blockml/blockModel: the definitions of every type the effective properties use, for
+    example to build property editors. Servers before blockModel capability 2 omit them. The
+    model passed to prepare does not include them. A provider is only needed for work that cannot run in the webview,
     for example reading generated files or running native tools. provider.prepare(model, token)
     returns the prepared payload; provider.onDidReceiveMessage(message, preview) handles
     messages from the webview; provider.onDidRunAction(actionId, preview) handles declared

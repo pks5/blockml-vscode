@@ -1,6 +1,6 @@
 import { EventEmitter, type Disposable, type Uri } from "vscode";
 import type { LanguageClient } from "vscode-languageclient/node";
-import type { BlockInfo, BlockModel } from "../api";
+import type { BlockInfo, BlockModel, BlockModelOptions } from "../api";
 
 const BLOCK_INFO_REQUEST = "blockml/blockInfo";
 const BLOCK_MODEL_REQUEST = "blockml/blockModel";
@@ -44,9 +44,10 @@ export class BlockModelClient implements Disposable {
     return this.request<BlockInfo>(BLOCK_INFO_REQUEST, uri);
   }
 
-  async blockModel(uri: Uri): Promise<BlockModel | undefined> {
+  async blockModel(uri: Uri, options: BlockModelOptions = {}): Promise<BlockModel | undefined> {
     return this.request<BlockModel>(BLOCK_MODEL_REQUEST, uri, {
       includeEffectiveMembers: true,
+      ...(options.includeTypeDescriptions ? { includeTypeDescriptions: true } : {}),
     });
   }
 
