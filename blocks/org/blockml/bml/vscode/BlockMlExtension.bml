@@ -28,7 +28,9 @@
     milestone V1 or V2. Settings under configuration are the SSOT for package.json
     contributes.configuration.
     
-    Read documentation blocks (V1Scope, V2Scope, GenerationWorkflow) before generating sources.
+    Read documentation blocks (V1Scope, V2Scope, V3Scope, GenerationWorkflow) before generating sources.
+    Command Palette commands BlockML: Init Project, BlockML: Update Project, and
+    BlockML: Validate Project run the shipped @blockml/cli (vscode:ProjectCommands).
   </documentation>
   <references>
     <see type="doc:V1Scope" relation="AuthoringGuide">
@@ -36,6 +38,12 @@
     </see>
     <see type="doc:V2Scope" relation="AuthoringGuide">
       V2 feature scope.
+    </see>
+    <see type="doc:V3Scope" relation="AuthoringGuide">
+      V3 feature scope.
+    </see>
+    <see type="vscode:ProjectCommands" relation="Requires">
+      Command Palette commands for blockml init, blockml update, and blockml validate.
     </see>
     <see type="doc:GenerationWorkflow" relation="AuthoringGuide">
       BML → extension generation rules.
@@ -91,6 +99,9 @@
         <type:TextEntity value="onLanguage:bml" />
         <type:TextEntity value="workspaceContains:**/*.bml" />
         <type:TextEntity value="onWebviewPanel:blockml.preview" />
+        <type:TextEntity value="onCommand:blockml.init" />
+        <type:TextEntity value="onCommand:blockml.update" />
+        <type:TextEntity value="onCommand:blockml.validate" />
       </composition>
     </activationEvents>
     <contributions override="true">
@@ -749,6 +760,27 @@
             </contrib:PreviewRenderer>
           </renderers>
         </contrib:PreviewContribution>
+        <contrib:CommandContribution bml:id="initProjectCommand">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <commandId>blockml.init</commandId>
+          <title>Init Project</title>
+          <category>BlockML</category>
+        </contrib:CommandContribution>
+        <contrib:CommandContribution bml:id="updateProjectCommand">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <commandId>blockml.update</commandId>
+          <title>Update Project</title>
+          <category>BlockML</category>
+        </contrib:CommandContribution>
+        <contrib:CommandContribution bml:id="validateProjectCommand">
+          <milestone>V3</milestone>
+          <enabled>true</enabled>
+          <commandId>blockml.validate</commandId>
+          <title>Validate Project</title>
+          <category>BlockML</category>
+        </contrib:CommandContribution>
         <contrib:CommandContribution bml:id="openPreviewCommand">
           <milestone>V3</milestone>
           <enabled>true</enabled>

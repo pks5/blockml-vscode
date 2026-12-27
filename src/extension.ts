@@ -4,6 +4,7 @@ import {
   SemanticTokens,
   SemanticTokensLegend,
   languages,
+  window,
   workspace,
   type CancellationToken,
   type DocumentSemanticTokensProvider,
@@ -19,6 +20,7 @@ import {
 import type { BlockmlExtensionApi } from "./api";
 import { BlockModelClient } from "./preview/blockModelClient";
 import { PreviewManager } from "./preview/previewManager";
+import { ProjectCommands, type RunCli } from "./projectCommands";
 
 let client: LanguageClient | undefined;
 
@@ -198,7 +200,22 @@ async function activateLanguageServer(
   return client;
 }
 
-export function activate(context: ExtensionContext): BlockmlExtensionApi {
+export interface ActivateOptions {
+  runCli?: RunCli;
+}
+
+export function activate(context: ExtensionContext, options: ActivateOptions = {}): BlockmlExtensionApi {
+  const output = window.createOutputChannel("BlockML");
+  context.subscriptions.push(output);
+  const log = (line: string) => output.appendLine(`[${new Date().toISOString()}] ${line}`);
+  const projectCommands = new ProjectCommands({
+    extensionPath: context.extensionPath,
+    log,
+    showOutput: () => output.show(),
+    runCli: options.runCli,
+  });
+  context.subscriptions.push(...projectCommands.register());
+
   activateSemanticHighlighting(context);
   const modelClient = new BlockModelClient(activateLanguageServer(context));
   const previews = new PreviewManager(context, modelClient);

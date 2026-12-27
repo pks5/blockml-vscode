@@ -26,6 +26,7 @@
     • vscode.type.* — closed enums (ReleaseMilestone, SettingValueKind, ConfigurationScope,
       NavigationKind)
     • vscode.documentation.* — curated reading material for this library
+    • vscode.ProjectCommands — Command Palette commands that run the shipped BlockML CLI
     • vscode.BlockMlExtension — concrete BlockML plugin filled with V1, V2, and V3 contributions
     
     Every contribution carries milestone V1, V2, or V3 and enabled. Generators filter by milestone
@@ -40,6 +41,9 @@
     </see>
     <see type="vscode:Extension" relation="Defines">
       Extension root type.
+    </see>
+    <see type="vscode:ProjectCommands" relation="SeeAlso">
+      Command Palette commands that run the shipped BlockML CLI.
     </see>
     <see type="contrib:Contribution" relation="Defines">
       Abstract contribution branch.

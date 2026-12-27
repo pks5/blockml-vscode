@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Command Palette commands **BlockML: Init Project**, **BlockML: Update Project**, and **BlockML: Validate Project** run `blockml init`, `blockml update`, and `blockml validate` of the shipped `@blockml/cli`. The BlockML category keeps them distinct from **MachineBlocks: Initialize Project** and **MachineBlocks: Update Project**.
+
 Preview for BML files and an extension point for preview add-ons.
 
 - *Open Preview* / *Open Preview to the Side* with editor title button, context menus, and `Cmd/Ctrl+Shift+V` / `Cmd/Ctrl+K V`; the button appears only when a renderer supports the active file

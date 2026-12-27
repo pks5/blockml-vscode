@@ -205,6 +205,9 @@ const registeredCommands = new Map<string, (...args: unknown[]) => unknown>();
 
 export const workspace = {
   textDocuments: [] as MockTextDocument[],
+  workspaceFolders: undefined as
+    | { uri: Uri; name: string; index: number }[]
+    | undefined,
   getConfiguration: (section: string) => ({
     get: <T>(key: string, fallback: T): T => {
       const fullKey = `${section}.${key}`;
@@ -218,6 +221,12 @@ export const workspace = {
   },
 };
 
+export enum ProgressLocation {
+  SourceControl = 1,
+  Window = 10,
+  Notification = 15,
+}
+
 export const window = {
   activeTextEditor: undefined as { document: MockTextDocument } | undefined,
   visibleTextEditors: [] as { document: MockTextDocument; viewColumn?: ViewColumn }[],
@@ -229,10 +238,19 @@ export const window = {
   showWarningMessage: vi.fn(async () => undefined),
   showErrorMessage: vi.fn(async () => undefined),
   showQuickPick: vi.fn(async () => undefined),
+  showInputBox: vi.fn(async () => undefined as string | undefined),
+  showOpenDialog: vi.fn(async () => undefined as Uri[] | undefined),
   showSaveDialog: vi.fn(async (): Promise<Uri | undefined> => undefined),
+  withProgress: vi.fn(async (_options: unknown, task: () => Promise<unknown>) => task()),
+  createOutputChannel: vi.fn((_name: string) => ({
+    appendLine: vi.fn(),
+    show: vi.fn(),
+    dispose: vi.fn(),
+  })),
 };
 
 export const commands = {
+  handlers: registeredCommands,
   registerCommand: vi.fn((id: string, handler: (...args: unknown[]) => unknown) => {
     registeredCommands.set(id, handler);
     return new Disposable(() => registeredCommands.delete(id));
@@ -273,10 +291,18 @@ export const mock = {
   command(id: string): ((...args: unknown[]) => unknown) | undefined {
     return registeredCommands.get(id);
   },
+  setWorkspaceFolders(paths: string[] | undefined): void {
+    workspace.workspaceFolders = paths?.map((fsPath, index) => ({
+      uri: Uri.file(fsPath),
+      name: fsPath.split("/").at(-1) ?? fsPath,
+      index,
+    }));
+  },
   reset(): void {
     configuration.clear();
     registeredCommands.clear();
     workspace.textDocuments = [];
+    workspace.workspaceFolders = undefined;
     window.activeTextEditor = undefined;
     window.visibleTextEditors = [];
     extensions.all = [];

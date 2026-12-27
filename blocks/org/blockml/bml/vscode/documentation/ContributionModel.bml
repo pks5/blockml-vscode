@@ -41,7 +41,7 @@
       color theme while F5-testing: the Development Host auto-applies the first contributed
       color theme.
     • ConfigurationContribution / Setting → contributes.configuration (SSOT for all settings)
-    • CommandContribution → contributes.commands
+    • CommandContribution → contributes.commands (preview actions and BlockML CLI project commands)
     • KeybindingContribution → contributes.keybindings
     • MenuContribution → contributes.menus[menuId] entries (static labels from the command)
     • PreviewContribution → preview webview host in src/preview/*, activation event

@@ -46,6 +46,13 @@
     • Built-in Block Overview renderer for any Block (setting blockml.preview.enableGenericPreview)
     • Add-on extensions contribute specialised renderers through contributes.blockmlPreviews
       (see doc:PreviewExtensionPoint)
+
+    Command Palette (must appear):
+    • BlockML: Init Project runs blockml init of the shipped @blockml/cli
+    • BlockML: Update Project runs blockml update of the shipped @blockml/cli
+    • BlockML: Validate Project runs blockml validate of the shipped @blockml/cli
+    • These commands are distinct from MachineBlocks: Initialize Project and
+      MachineBlocks: Update Project
     
     License: Apache-2.0. Gallery icon: icons/blockml.png (PNG, not SVG).
   </documentation>
@@ -61,6 +68,9 @@
     </see>
     <see type="vscode:BlockMlExtension" relation="SeeAlso">
       Extension identity (publisher, displayName, description).
+    </see>
+    <see type="vscode:ProjectCommands" relation="SeeAlso">
+      Command Palette commands for blockml init, update, and validate.
     </see>
     <see file="README.md" relation="SeeAlso">
       Marketplace page body rendered from this Block.

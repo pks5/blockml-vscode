@@ -46,6 +46,9 @@
     <see type="vscode:BlockMlExtension" relation="SeeAlso">
       Concrete BlockML extension SSOT for generators.
     </see>
+    <see type="vscode:ProjectCommands" relation="SeeAlso">
+      Command Palette commands for blockml init, update, and validate.
+    </see>
     <see type="vscode:Extension" relation="SeeAlso">
       Abstract extension descriptor type.
     </see>

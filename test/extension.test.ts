@@ -28,6 +28,7 @@ vi.mock("vscode-languageclient/node", () => ({
 function context(): ExtensionContext {
   return {
     extensionUri: Uri.file("/extensions/blockml.blockml"),
+    extensionPath: "/extensions/blockml.blockml",
     subscriptions: [],
     asAbsolutePath: (relative: string) => `/extensions/blockml.blockml/${relative}`,
   } as unknown as ExtensionContext;
@@ -85,6 +86,9 @@ describe("extension", () => {
     ]);
     expect(languageClient.instances[0]!.start).toHaveBeenCalled();
     expect(ctx.subscriptions.length).toBeGreaterThan(0);
+    expect(mock.command("blockml.init")).toBeTypeOf("function");
+    expect(mock.command("blockml.update")).toBeTypeOf("function");
+    expect(mock.command("blockml.validate")).toBeTypeOf("function");
 
     await deactivate();
     expect(languageClient.instances[0]!.stop).toHaveBeenCalled();
