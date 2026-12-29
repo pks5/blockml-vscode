@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Command Palette commands **BlockML: Init Project**, **BlockML: Update Project**, and **BlockML: Validate Project** run `blockml init`, `blockml update`, and `blockml validate` of the shipped `@blockml/cli`. The BlockML category keeps them distinct from **MachineBlocks: Initialize Project** and **MachineBlocks: Update Project**.
+- Command Palette commands **BlockML: Init Project**, **BlockML: Update Project**, and **BlockML: Validate Project** run `blockml init`, `blockml update`, and `blockml validate` of the shipped `@blockml/cli`. Init Project first asks for the reverse-domain package, for example `org.example.bml.project`, and explains that it becomes the namespace of the project's Blocks. The BlockML category keeps them distinct from **MachineBlocks: Initialize Project** and **MachineBlocks: Update Project**.
 
 Preview for BML files and an extension point for preview add-ons.
 

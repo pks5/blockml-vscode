@@ -48,7 +48,8 @@
       (see doc:PreviewExtensionPoint)
 
     Command Palette (must appear):
-    • BlockML: Init Project runs blockml init of the shipped @blockml/cli
+    • BlockML: Init Project first asks for a reverse-domain package such as
+      org.example.bml.project, then runs blockml init of the shipped @blockml/cli
     • BlockML: Update Project runs blockml update of the shipped @blockml/cli
     • BlockML: Validate Project runs blockml validate of the shipped @blockml/cli
     • These commands are distinct from MachineBlocks: Initialize Project and

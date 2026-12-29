@@ -15,7 +15,7 @@ The extension is built entirely on the BlockML language server (`@blockml/lsp`).
 - **Format** — format document via the language server
 - **File icons** — `.bml` icon in the explorer and editor tabs (language icon; works with your current file icon theme)
 - **Preview** — *Open Preview* / *Open Preview to the Side* (`Cmd/Ctrl+Shift+V`, `Cmd/Ctrl+K V`) shows a rendered view next to the source, like the Markdown preview. The built-in *Block Overview* works for every Block; add-on extensions can contribute specialised renderers.
-- **Init Project** (`blockml.init`): choose a folder, enter a package FQN, and the extension runs `blockml init` of the shipped `@blockml/cli`. Distinct from *MachineBlocks: Initialize Project*.
+- **Init Project** (`blockml.init`): enter a reverse-domain package such as `org.example.bml.project`, choose a folder, and the extension runs `blockml init` of the shipped `@blockml/cli`. The input box explains that this value becomes the namespace of the project's Blocks. Distinct from *MachineBlocks: Initialize Project*.
 - **Update Project** (`blockml.update`): choose a folder and the extension runs `blockml update` of the shipped `@blockml/cli`. Distinct from *MachineBlocks: Update Project*.
 - **Validate Project** (`blockml.validate`): choose a folder and the extension runs `blockml validate` of the shipped `@blockml/cli`.
 

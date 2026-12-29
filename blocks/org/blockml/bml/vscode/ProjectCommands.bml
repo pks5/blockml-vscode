@@ -33,8 +33,8 @@
     Category `BlockML`, so they stay distinct from MachineBlocks: Initialize Project and
     MachineBlocks: Update Project:
 
-    - `initCommand` (`blockml.init`, BlockML: Init Project) runs `blockml init <package-fqn>` in a
-      folder the user chooses.
+    - `initCommand` (`blockml.init`, BlockML: Init Project) first asks for the reverse-domain
+      package FQN, then runs `blockml init <package-fqn>` in a folder the user chooses.
     - `updateCommand` (`blockml.update`, BlockML: Update Project) runs `blockml update` in a folder
       the user chooses.
     - `validateCommand` (`blockml.validate`, BlockML: Validate Project) runs `blockml validate` in a
@@ -56,9 +56,13 @@
 
     ## Init Project
 
-    After the folder is known, the extension asks for the package FQN. The value is a dotted
-    package identifier, not a Library FQN. An empty or cancelled input stops the command.
-    The extension then runs init with that FQN in the chosen folder.
+    The extension first opens an input box for the package FQN. The prompt explains that the
+    value is a reverse-domain package identifier, for example `org.example.bml.project`, and
+    that it becomes the namespace of the project's Blocks. The value is a dotted package
+    identifier, not a Library FQN. An empty or cancelled input stops the command.
+
+    After the package FQN is known, the folder is chosen as described above. The extension
+    then runs init with that FQN in the chosen folder.
 
     ## Update Project
 

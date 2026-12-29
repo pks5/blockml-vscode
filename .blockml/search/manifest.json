@@ -1,13 +1,13 @@
 {
   "version": 1,
-  "documents": 488,
-  "packageJsonHash": "519d4448de5d6a7fc4ab21e8865ae87ba118deb28dcbb9a55fc8a0dda6416869",
-  "lockfileHash": "568aeb653fe785a66b80b5b23d623e94dd1db339bbe8637426f90ed053e6c96b",
+  "documents": 489,
+  "packageJsonHash": "1bf20fcd9d466ef2bf5bf536982034a276e59305444b206c648e3d006f65402a",
+  "lockfileHash": "4a0bd67309121f7a1acd6529815dd84b310d20c1a518d98271f0fc6745a352b8",
   "files": [
     {
       "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/BlockMlExtension.bml",
-      "mtimeMs": 1798199446056.2446,
-      "size": 50369
+      "mtimeMs": 1798374349699.2344,
+      "size": 51887
     },
     {
       "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/Extension.bml",
@@ -20,9 +20,14 @@
       "size": 1818
     },
     {
+      "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/ProjectCommands.bml",
+      "mtimeMs": 1798374364517.3354,
+      "size": 5091
+    },
+    {
       "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/README.bml",
-      "mtimeMs": 1788815599619.7546,
-      "size": 2160
+      "mtimeMs": 1798374352876.8323,
+      "size": 2301
     },
     {
       "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/TODOS.bml",
@@ -41,7 +46,7 @@
     },
     {
       "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/contribution/CommandContribution.bml",
-      "mtimeMs": 1788815599623.5303,
+      "mtimeMs": 1798374364870.681,
       "size": 1572
     },
     {
@@ -121,8 +126,8 @@
     },
     {
       "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/documentation/ContributionModel.bml",
-      "mtimeMs": 1798107034670.9128,
-      "size": 5720
+      "mtimeMs": 1798374353786.0354,
+      "size": 5771
     },
     {
       "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/documentation/GenerationWorkflow.bml",
@@ -136,13 +141,13 @@
     },
     {
       "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/documentation/MarketplaceListing.bml",
-      "mtimeMs": 1798107301314.9329,
-      "size": 3277
+      "mtimeMs": 1798374356666.5542,
+      "size": 3809
     },
     {
       "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/documentation/PluginArchitecture.bml",
-      "mtimeMs": 1798107071476.391,
-      "size": 2451
+      "mtimeMs": 1798374357063.5073,
+      "size": 2679
     },
     {
       "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/documentation/PreviewExtensionPoint.bml",
@@ -161,8 +166,8 @@
     },
     {
       "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/documentation/V3Scope.bml",
-      "mtimeMs": 1798110497804.0012,
-      "size": 1784
+      "mtimeMs": 1798374356145.642,
+      "size": 2279
     },
     {
       "path": "/Users/pksoftware/workspace-fh/blockml-vscode/blocks/org/blockml/bml/vscode/theme/BlockMlDevColorTheme.bml",

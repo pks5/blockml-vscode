@@ -45,11 +45,13 @@ export async function pickProjectFolder(): Promise<string | undefined> {
 export async function askPackageFqn(): Promise<string | undefined> {
   const value = await window.showInputBox({
     title: "Init BlockML Project",
-    prompt: "Package FQN, for example org.example.bml.project",
+    prompt:
+      "Reverse-domain package of this project, for example org.example.bml.project. It becomes the namespace of the project's Blocks. Use a dotted identifier, not a Library name.",
+    placeHolder: "org.example.bml.project",
     validateInput: (input) => {
       const trimmed = input.trim();
       if (trimmed.length === 0) {
-        return "Enter a package FQN.";
+        return "Enter a reverse-domain package, for example org.example.bml.project.";
       }
       if (!isPackageFqn(trimmed)) {
         return "Use a dotted package identifier, not a Library FQN.";
@@ -75,12 +77,12 @@ export class ProjectCommands {
   }
 
   async initProject(): Promise<void> {
-    const folder = await pickProjectFolder();
-    if (!folder) {
-      return;
-    }
     const packageFqn = await askPackageFqn();
     if (!packageFqn) {
+      return;
+    }
+    const folder = await pickProjectFolder();
+    if (!folder) {
       return;
     }
     await this.run(["init", packageFqn], folder, "Initializing BlockML project");

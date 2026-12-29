@@ -71,12 +71,23 @@ describe("askPackageFqn", () => {
   beforeEach(() => mock.reset());
 
   it("returns a trimmed valid FQN", async () => {
-    window.showInputBox.mockImplementationOnce(async (options?: { validateInput?: (value: string) => string | undefined }) => {
-      expect(options?.validateInput?.("")).toBe("Enter a package FQN.");
-      expect(options?.validateInput?.("nope")).toBe("Use a dotted package identifier, not a Library FQN.");
-      expect(options?.validateInput?.("org.example.bml.project")).toBeUndefined();
-      return "  org.example.bml.project  ";
-    });
+    window.showInputBox.mockImplementationOnce(
+      async (options?: {
+        prompt?: string;
+        placeHolder?: string;
+        validateInput?: (value: string) => string | undefined;
+      }) => {
+        expect(options?.prompt).toContain("Reverse-domain package");
+        expect(options?.prompt).toContain("org.example.bml.project");
+        expect(options?.placeHolder).toBe("org.example.bml.project");
+        expect(options?.validateInput?.("")).toBe(
+          "Enter a reverse-domain package, for example org.example.bml.project.",
+        );
+        expect(options?.validateInput?.("nope")).toBe("Use a dotted package identifier, not a Library FQN.");
+        expect(options?.validateInput?.("org.example.bml.project")).toBeUndefined();
+        return "  org.example.bml.project  ";
+      },
+    );
     await expect(askPackageFqn()).resolves.toBe("org.example.bml.project");
   });
 
@@ -104,10 +115,31 @@ describe("ProjectCommands", () => {
     window.showInputBox.mockResolvedValueOnce("org.example.bml.project");
     const { project, runCli, log, showOutput } = services();
     await project.initProject();
+    expect(window.showInputBox).toHaveBeenCalled();
     expect(runCli).toHaveBeenCalledWith(["init", "org.example.bml.project"], "/ws/project");
     expect(showOutput).toHaveBeenCalled();
     expect(log).toHaveBeenCalledWith("blockml init org.example.bml.project (/ws/project)");
     expect(window.showInformationMessage).toHaveBeenCalledWith("Initializing BlockML project finished.");
+  });
+
+  it("asks for the reverse-domain package before the folder", async () => {
+    mock.setWorkspaceFolders(["/ws/a", "/ws/b"]);
+    const order: string[] = [];
+    window.showInputBox.mockImplementationOnce(async () => {
+      order.push("package");
+      return "org.example.bml.project";
+    });
+    window.showQuickPick.mockImplementationOnce(async () => {
+      order.push("folder");
+      return {
+        label: "b",
+        folder: { uri: Uri.file("/ws/b"), name: "b", index: 1 },
+      };
+    });
+    const { project, runCli } = services();
+    await project.initProject();
+    expect(order).toEqual(["package", "folder"]);
+    expect(runCli).toHaveBeenCalledWith(["init", "org.example.bml.project"], "/ws/b");
   });
 
   it("runs blockml update in the chosen folder", async () => {
@@ -128,15 +160,18 @@ describe("ProjectCommands", () => {
 
   it("does nothing when the folder or the package FQN is cancelled", async () => {
     mock.setWorkspaceFolders(["/ws/a", "/ws/b"]);
+    window.showInputBox.mockResolvedValueOnce(undefined);
     window.showQuickPick.mockResolvedValue(undefined);
     const { project, runCli } = services();
     await project.initProject();
+    expect(window.showQuickPick).not.toHaveBeenCalled();
     await project.updateProject();
     await project.validateProject();
     expect(runCli).not.toHaveBeenCalled();
 
-    mock.setWorkspaceFolders(["/ws/project"]);
-    window.showInputBox.mockResolvedValueOnce(undefined);
+    mock.setWorkspaceFolders(["/ws/a", "/ws/b"]);
+    window.showInputBox.mockResolvedValueOnce("org.example.bml.project");
+    window.showQuickPick.mockResolvedValueOnce(undefined);
     await project.initProject();
     expect(runCli).not.toHaveBeenCalled();
   });
