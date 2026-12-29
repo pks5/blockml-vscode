@@ -695,13 +695,13 @@
     "deps:set": "node scripts/deps-set.mjs"
   },
   "dependencies": {
-    "@blockml/cli": "^0.9.27",
-    "@blockml/lsp": "^0.9.27",
+    "@blockml/cli": "^0.9.28",
+    "@blockml/lsp": "^0.9.28",
     "vscode-languageclient": "^9.0.1"
   },
   "devDependencies": {
     "@blockml/core": "^1.4.7",
-    "@blockml/parser": "^0.9.27",
+    "@blockml/parser": "^0.9.28",
     "@types/node": "^22.0.0",
     "@types/vscode": "^1.85.0",
     "@vitest/coverage-v8": "^3.2.7",
