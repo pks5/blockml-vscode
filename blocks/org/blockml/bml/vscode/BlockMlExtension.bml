@@ -76,7 +76,7 @@
       <value>./icons/blockml.png</value>
     </icon>
     <version override="true">
-      <value>0.2.0</value>
+      <value>1.0.6</value>
     </version>
     <enginesVscode override="true">
       <value>^1.85.0</value>
