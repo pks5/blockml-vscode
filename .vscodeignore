@@ -11,5 +11,6 @@ blocks/**
 icons/blockml-marketplace.svg
 **/*.map
 test/**
+scripts/**
 coverage/**
 vitest.config.mts

@@ -687,7 +687,12 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage",
-    "test:parity": "vitest run test/bml-package-parity.test.ts test/bml-library.test.ts"
+    "test:parity": "vitest run test/bml-package-parity.test.ts test/bml-library.test.ts",
+    "vbump": "node scripts/vbump.mjs",
+    "vbump:major": "node scripts/vbump.mjs major",
+    "vbump:minor": "node scripts/vbump.mjs minor",
+    "vbump:patch": "node scripts/vbump.mjs patch",
+    "deps:set": "node scripts/deps-set.mjs"
   },
   "dependencies": {
     "@blockml/cli": "^0.9.27",
